@@ -1,4 +1,4 @@
-// acara-<year>.md -> { eventDays: [{ date, name, forms: [n] }], cancellations: [{ date, target, reason }] }
+// the "## Hari acara" / "## Batal" tables at the end of the class file -> { eventDays: [{ date, name, forms: [n] }], cancellations: [{ date, target, reason }] }
 // Hari acara: PdP is flagged (the teacher decides). Empty forms = all forms.
 // Batal: no PdP at all. Empty target = everyone; '4' = Form 4; '4S' = class 4S.
 import { stripBom, cells } from '../util.js';

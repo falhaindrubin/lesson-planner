@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(__dirname + '/../sample/' + f, 'utf8');
 const calendar = R.buildCalendar(R.parseTakwim(read('takwim-smly-2026.md')));
 const versions = [R.parseTimetable(read('jwg-20261005.md'))];
 const { classes } = R.parseClasses(fs.readFileSync(__dirname + '/data/kelas-semua.md', 'utf8'));
-const events = R.parseEvents(read('acara-2026.md'));
+const events = R.parseEvents(fs.readFileSync(__dirname + '/data/acara-2026.md', 'utf8'));
 const week = (n, e = events) => R.lessonsForWeek({ calendar, versions, classes, events: e, week: n });
 const brief = l => `${l.dayName} ${l.periods} ${l.subject} ${l.classCode} ${l.kind}`;
 

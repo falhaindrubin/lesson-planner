@@ -12,15 +12,15 @@ const calendar = R.buildCalendar(R.parseTakwim(sample('takwim-smly-2026.md')));
 const plan = R.plan({ sp: R.parseDskp(sample('dskp-mat-t4.md')), difficulty: R.parseDifficulty(sample('kesukaran-mat-t4.md')), calendar, form: 4 });
 const base = () => new Map([
   ['takwim.md', sample('takwim-smly-2026.md')], ['jwg-sim.md', sample('jwg-20260101-simulasi.md')], ['jwg.md', sample('jwg-20261005.md')],
-  ['acara.md', sample('acara-2026.md')], ['dskp.md', sample('dskp-mat-t4.md')], ['aktiviti.md', sample('aktiviti-umum.md')],
+  ['dskp.md', sample('dskp-mat-t4.md')], ['aktiviti.md', sample('aktiviti-umum.md')],
   ['rpt.md', R.renderMd(plan, { subject: 'Matematik', year: 2026, dskp: 'd', takwim: 't', difficulty: 'k' })],
 ]);
 // No "- Guru:" line: the name comes from the app's Profile
-const classText = (start = '10.1.1') => ['- Tahun: 2026', '- Takwim: takwim.md', '- Jadual: jwg-sim.md, jwg.md', '- Acara: acara.md',
+const classText = (start = '10.1.1') => ['- Tahun: 2026', '- Takwim: takwim.md', '- Jadual: jwg-sim.md, jwg.md',
   '- Rekod: rekod', '- Output: out', '',
   '| Kelas | Nama penuh | Tingkatan | Subjek | Nama subjek | DSKP | Aktiviti | RPT | Tutorial | Bil. murid | Mula |',
   '|---|---|---|---|---|---|---|---|---|---|---|',
-  `| 4S | 4 STANFORD | 5 | M3 | MATEMATIK | dskp.md | aktiviti.md | rpt.md |  | 35 | ${start} |`].join('\n');
+  `| 4S | 4 STANFORD | 5 | M3 | MATEMATIK | dskp.md | aktiviti.md | rpt.md |  | 35 | ${start} |`, '', sample('acara-2026.md')].join('\n');
 let files = base();
 const read = p => (files.has(p) ? files.get(p) : null);
 const run = (week, today, teacher) => {
@@ -35,7 +35,7 @@ const pages = html => (html.match(/RANCANGAN PENGAJARAN HARIAN/g) || []).length;
 const K = R.parseClasses(classText(), 'kelas.md');
 assert.deepStrictEqual(R.inputsOf(K), [
   { path: 'takwim.md', role: 'takwim' }, { path: 'jwg-sim.md', role: 'timetable' }, { path: 'jwg.md', role: 'timetable' },
-  { path: 'acara.md', role: 'events' }, { path: 'dskp.md', role: 'dskp' }, { path: 'aktiviti.md', role: 'activities' }, { path: 'rpt.md', role: 'rpt' },
+  { path: 'dskp.md', role: 'dskp' }, { path: 'aktiviti.md', role: 'activities' }, { path: 'rpt.md', role: 'rpt' },
 ]);
 assert.strictEqual(K.teacher, '');
 
@@ -91,8 +91,8 @@ assert.deepStrictEqual([r5.lessons.length, r5.rph.length], [0, 0]);
 
 // Missing input: clear message, nothing returned
 files = base();
-files.delete('acara.md');
-assert.throws(() => run(35, '2026-10-03', 'X'), /Missing file: acara\.md/);
+files.delete('dskp.md');
+assert.throws(() => run(35, '2026-10-03', 'X'), /Missing file: dskp\.md/);
 
 // weekOfDate: Monday and Saturday of M1 → 1; a school-break day → null
 assert.strictEqual(R.weekOfDate(calendar, '2026-01-12'), 1);

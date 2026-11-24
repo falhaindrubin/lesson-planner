@@ -19,7 +19,7 @@ import { renderRph } from './render/rph.js';
 
 // Every input file the class file names, once each, with the parser role it needs
 function inputsOf(K) {
-  const out = [{ path: K.takwim, role: 'takwim' }, ...K.timetables.map(path => ({ path, role: 'timetable' })), { path: K.events, role: 'events' }];
+  const out = [{ path: K.takwim, role: 'takwim' }, ...K.timetables.map(path => ({ path, role: 'timetable' }))];
   for (const c of K.classes) {
     if (c.dskp) out.push({ path: c.dskp, role: 'dskp' });
     out.push({ path: c.activities, role: 'activities' });
@@ -40,7 +40,7 @@ function runWeek({ read, classText, classFile, week, today, teacher = '' }) {
   const K = parseClasses(classText, classFile);
   const calendar = buildCalendar(parseTakwim(need(K.takwim)));
   const versions = K.timetables.map(f => parseTimetable(need(f), f));
-  const events = parseEvents(need(K.events), K.events);
+  const events = parseEvents(classText, classFile); // the Hari acara / Batal tables sit in the class file
   const cache = new Map();
   const once = (f, fn) => {
     if (!cache.has(f)) cache.set(f, fn(need(f), f));

@@ -73,7 +73,7 @@ Each parser turns one markdown format into plain objects. Code: [src/core/parse/
 | Kesukaran | [sample/ref/kesukaran-mat-t4.md](../sample/ref/kesukaran-mat-t4.md): SP → 1–3 with reason; optional fixed weeks per topic | `{ sp: Map, tajuk: Map }` |
 | Jadual | [sample/jwg-20261005.md](../sample/jwg-20261005.md) (**frozen format**): `Berkuat kuasa: yyyy-mm-dd` + `## Kelas` table (Hari, Waktu, Masa, Subjek, Kelas, Bilik); `## Bukan kelas` ignored. One row = one lesson | `{ effectiveFrom, slots }` — `parse/timetable.js` |
 | Kelas | `kelas-<tahun>.md`: Nama guru; one row per class × subject (Kelas, Nama penuh, Tingkatan, Subjek, DSKP, Aktiviti, RPT, Tutorial, Bil. murid, Mula = starting SP) | Class list — `parse/classes.js` |
-| Acara | `acara-<tahun>.md`: table **Hari acara** (Tarikh, Acara, Tingkatan — blank = all) and table **Batal** (Tarikh, Tingkatan/Kelas, Sebab) | Event days + known cancellations — `parse/events.js` |
+| Acara | the class file, after the class table: table **Hari acara** (Tarikh, Acara, Tingkatan — blank = all) and table **Batal** (Tarikh, Tingkatan/Kelas, Sebab) | Event days + known cancellations — `parse/events.js` |
 | Aktiviti | `aktiviti-<subjek>.md`: lists Permulaan / Perkembangan / Penutup | Activity template — `parse/activities.js` |
 | Rekod | `rekod-<kelas>-<subjek>.md`: one row per lesson (Minggu, Tarikh, Hari, Waktu, Jenis, SP, Status, Kehadiran, Refleksi/Sebab). Read **and written** by the CLI | Lesson history + outcomes — `parse/rekod.js`, written by `render/rekod.js`. Also: the RPT file itself is read by `parse/rpt.js` → `{ tamat, minggu, peruntukan }` |
 
@@ -85,14 +85,14 @@ Classifies every weekday for a given **form**. Two layers, applied in order:
 
 1. **KPM layer** — terms, breaks, national holidays, Cuti Tambahan KPM (e.g. [sample/takwim-kpm-2027.md](../sample/takwim-kpm-2027.md)).
 2. **School layer** — Sabah state holidays, Cuti Peristiwa, exams, events (e.g. the SM Lok Yuk takwim).
-3. **Manual overrides** — event days and cancellations known ahead (e.g. Ujian SEGAK) from `acara-<tahun>.md`; in the app later. _Planned._
+3. **Manual overrides** — event days and cancellations known ahead (e.g. Ujian SEGAK) from the class file's Batal / Hari acara tables; in the app later. _Planned._
 
 | Day class | How it is detected | Effect |
 |---|---|---|
 | Break / holiday | Any weekday text in **Cuti / Perayaan**, except entries listed as not-a-holiday in Sabah (Hari Sarawak) | No lessons, no RPH, zero RPT capacity |
 | Exam (per form) | **Kurikulum** item mapped to forms: `PPT Ta - b`, `PAT TING.4`, `UASA` (T1–3), `PEP. PERCUBAAN SPM` (T5); `UBBM/UBBI` ignored | RPH generated and marked "Peperiksaan"; SP doesn't advance; zero RPT capacity |
-| Event | Listed in `acara-<tahun>.md` (hand-picked; takwim columns are too noisy to detect from) | RPH flagged "event day"; teacher decides |
-| Batal | Listed in the **Batal** table of `acara-<tahun>.md` | No lesson, no RPH |
+| Event | Listed in the class file's Hari acara table (hand-picked; takwim columns are too noisy to detect from) | RPH flagged "event day"; teacher decides |
+| Batal | Listed in the **Batal** table of the class file | No lesson, no RPH |
 | Normal | Everything else (meetings are ignored) | Lesson as timetabled |
 
 Derived per form: **exam blocks** (consecutive exam weeks). The first block is the mid-year exam (PPT); the last block is the final exam (PAT / UASA / Percubaan SPM). Also derived: **breaks** between school weeks (Cuti Penggal etc.).

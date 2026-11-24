@@ -12,7 +12,7 @@ const K1 = R.parseClasses(read('kelas-4S-awal.md'), 'kelas-2026.md');
 assert.strictEqual(K1.year, 2026);
 assert.strictEqual(K1.teacher, 'FALHAIND RUBIN');
 assert.deepStrictEqual(K1.timetables, ['jwg-20260101-simulasi.md', 'jwg-20261005.md']);
-assert.deepStrictEqual([K1.takwim, K1.events, K1.rekod, K1.output], ['takwim-smly-2026.md', 'acara-2026.md', '../output/simulasi-4S-M3', '../output/simulasi-4S-M3']);
+assert.deepStrictEqual([K1.takwim, K1.rekod, K1.output], ['takwim-smly-2026.md', '../output/simulasi-4S-M3', '../output/simulasi-4S-M3']);
 assert.strictEqual(K1.classes.length, 1);
 const s4 = K1.classes[0];
 assert.deepStrictEqual(
@@ -35,18 +35,23 @@ for (const s of j.slots)
 
 // Class row with Bil. murid and Mula; several timetable versions separated by commas; CRLF
 const md = [
-  '- Tahun: 2026', '- Guru: CIKGU', '- Takwim: t.md', '- Jadual: a.md, b.md', '- Acara: e.md', '- Rekod: r', '- Output: o',
+  '- Tahun: 2026', '- Guru: CIKGU', '- Takwim: t.md', '- Jadual: a.md, b.md', '- Rekod: r', '- Output: o',
   '| Kelas | Nama penuh | Tingkatan | Subjek | Nama subjek | DSKP | Aktiviti | RPT | Tutorial | Bil. murid | Mula |',
   '|---|---|---|---|---|---|---|---|---|---|---|',
   '| 4S | 4 STANFORD | 4 | M3 | MATEMATIK | d.md | a.md | r.md |  | 35 | 6.2.1 |',
 ].join('\r\n');
 const k2 = R.parseClasses(md, 'k.md');
 assert.deepStrictEqual(k2.timetables, ['a.md', 'b.md']);
-assert.deepStrictEqual([k2.classes[0].pupils, k2.classes[0].start, k2.classes[0].line], [35, '6.2.1', 10]);
-assert.throws(() => R.parseClasses(md.replace('| 4 | M3', '| 6 | M3'), 'k.md'), /k\.md:10: Tingkatan "6" is not 1–5/);
-assert.throws(() => R.parseClasses(md.replace('| 35 |', '| 35 orang |'), 'k.md'), /k\.md:10: Bil\. murid "35 orang" is not a number/);
-assert.throws(() => R.parseClasses(md.replace('| r.md |  |', '| r.md |'), 'k.md'), /k\.md:10: needs 11 columns/);
-assert.throws(() => R.parseClasses(md.replace('- Acara: e.md', ''), 'k.md'), /k\.md: missing line "- Acara: …"/);
+assert.deepStrictEqual([k2.classes[0].pupils, k2.classes[0].start, k2.classes[0].line], [35, '6.2.1', 9]);
+assert.throws(() => R.parseClasses(md.replace('| 4 | M3', '| 6 | M3'), 'k.md'), /k.md:9: Tingkatan "6" is not 1–5/);
+assert.throws(() => R.parseClasses(md.replace('| 35 |', '| 35 orang |'), 'k.md'), /k.md:9: Bil\. murid "35 orang" is not a number/);
+assert.throws(() => R.parseClasses(md.replace('| r.md |  |', '| r.md |'), 'k.md'), /k.md:9: needs 11 columns/);
+assert.throws(() => R.parseClasses(md.replace('- Rekod: r', ''), 'k.md'), /k\.md: missing line "- Rekod: …"/);
+// Event tables under "## " headings are not class rows, and parseEvents reads them from the same text
+const withEvents = [md, '', '## Hari acara', '| Tarikh | Acara | Tingkatan |', '|---|---|---|', '| 2026-10-07 | X-Break |  |'].join('\r\n');
+assert.strictEqual(R.parseClasses(withEvents, 'k.md').classes.length, 1);
+assert.strictEqual(R.parseEvents(withEvents, 'k.md').eventDays.length, 1);
+assert.strictEqual(R.parseEvents(read('kelas-semua.md'), 'kelas-semua.md').eventDays.length, 27);
 
 // Events 2026: the teacher's list of choices; Batal empty
 const A = R.parseEvents(read('acara-2026.md'), 'acara-2026.md');

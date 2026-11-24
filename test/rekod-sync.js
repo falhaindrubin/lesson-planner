@@ -10,7 +10,7 @@ const read = f => fs.readFileSync(__dirname + '/../sample/' + f, 'utf8');
 const calendar = R.buildCalendar(R.parseTakwim(read('takwim-smly-2026.md')));
 const versions = [R.parseTimetable(read('jwg-20261005.md'))];
 const allClasses = R.parseClasses(fs.readFileSync(__dirname + '/data/kelas-semua.md', 'utf8')).classes.map(c => ({ ...c, pupils: 30 }));
-const events = R.parseEvents(read('acara-2026.md'));
+const events = R.parseEvents(fs.readFileSync(__dirname + '/data/acara-2026.md', 'utf8'));
 const ask = R.parseDskp(read('dskp-ask-t1.md'));
 const cls = { ...allClasses.find(c => c.classCode === '1S'), pupils: 35, start: '4.2.5' };
 

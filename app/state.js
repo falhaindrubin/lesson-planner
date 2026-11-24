@@ -30,7 +30,7 @@ function refreshToday() {
 const emit = () => listeners.forEach(fn => fn());
 
 const PARSERS = {
-  takwim: t => C.parseTakwim(t), timetable: C.parseTimetable, events: C.parseEvents, dskp: t => C.parseDskp(t),
+  takwim: t => C.parseTakwim(t), timetable: C.parseTimetable, dskp: t => C.parseDskp(t),
   activities: C.parseActivities, rpt: C.parseRpt, rekod: C.parseRekod, classes: C.parseClasses,
 };
 

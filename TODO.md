@@ -39,7 +39,7 @@ Things for **me (the teacher)** to do. Decisions and background: [docs/discussio
 - [x] Decide: **M31 → final exam** (Form 1–4) — revision before PAT is a must
 - [x] Decide: default RPT end — final exam minus **2 revision weeks**, every form
 - [ ] Add the other classes from `test/data/kelas-semua.md` to `sample/kelas-2026-sebenar.md` with Bil. murid and Mula (ASK 1S, SK 4H, PK/PJ 2D 2J) — PK/PJ run without SP until their DSKP is added
-- [ ] Check `sample/acara-2026.md` (events) and add Batal days you already know
+- [ ] Check the **Hari acara** and **Batal** tables at the end of `sample/kelas-2026-sebenar.md` and add Batal days you already know
 - [ ] Optional: copy `sample/aktiviti-umum.md` per subject and point the Aktiviti column at it
 
 ## RPH pipeline (built 2026-10-03, branch `rph-pipeline`)
