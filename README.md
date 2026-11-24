@@ -26,6 +26,7 @@ DSKP.md ──► SP list ──(AI rates difficulty)──► RPT per subject �
 |---|---|
 | [TODO.md](TODO.md) | What I (the teacher) need to do next |
 | [docs/architecture.md](docs/architecture.md) | Components, data model, rules and where they live, tech choices |
+| [docs/journal.md](docs/journal.md) | Session journal: what changed, decided and is still open |
 | [docs/discussion.md](docs/discussion.md) | Living log of every decision, findings from samples, open questions |
 | [src/core/](src/core/) | App core (pure functions): parsers, calendar engine, RPT planner, renderers |
 | [src/cli/](src/cli/) | Command-line tools over the core (RPT generator, weekly RPH, year simulation) |
