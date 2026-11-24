@@ -1,5 +1,9 @@
 {
   "name": "lesson-planner",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "test": "node test/all.js",
+    "serve": "node tools/serve.js"
+  }
 }

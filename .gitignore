@@ -6,3 +6,8 @@ graphify-out/
 
 # real marks (private)
 markah/
+
+# real lesson records and generated RPH pages
+rekod/
+output/rph/
+sample/ref/*.pdf

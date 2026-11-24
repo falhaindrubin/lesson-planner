@@ -89,8 +89,8 @@ const changed = rekod.replace('| 7.1.2 | diajar | 35 |  |', '| 7.1.2 | ditunda |
   + '| M36 | 2026-10-12 | Isnin | 2–3 | 7:30–8:30 | pdp | X-Break | 7.1.3 | diajar | 35 |  |\n';
 const d = diffRekod(rekod, changed, 'f.md');
 assert.deepStrictEqual(d.map(x => x.label), ['M35 Tue', 'M36 Mon']);
-assert.deepStrictEqual(d[0].stored, { status: 'diajar', sp: '7.1.2', attendance: 35, note: '' });
-assert.deepStrictEqual(d[0].file, { status: 'ditunda', sp: '7.1.2', attendance: 35, note: 'Mesyuarat' });
+assert.deepStrictEqual(d[0].stored, { status: 'diajar', sp: '7.1.2', attendance: 35, note: '', refleksi: '' });
+assert.deepStrictEqual(d[0].file, { status: 'ditunda', sp: '7.1.2', attendance: 35, note: 'Mesyuarat', refleksi: '' });
 assert.strictEqual(d[1].stored, null);
 assert.strictEqual(diffSummary(d), '2 lessons differ: M35 Tue, M36 Mon');
 assert.strictEqual(diffSummary(d.slice(0, 1)), '1 lesson differs: M35 Tue');
@@ -145,18 +145,16 @@ assert.strictEqual(diffRekod(rekod, rekod.replace('| 7.1.2 | diajar | 35 |  |', 
   assert.strictEqual(time24('7:00–8:00'), '7:00–8:00');
 }
 
-console.log('app-logic: all tests passed');
-
 // RPT view
 {
   const md = ['## Ringkasan', '', '| Tajuk | SP | Kesukaran | Agihan (minggu) | Minggu takwim |', '|---|---|---|---|---|',
-    '| 1.0 Ubahan | 9 | 18 | 5.0 | M1–M5 |', '', '## Rancangan', '',
+    '| 1.0 Ubahan | 9 | 18 | 5.0 | M1–M5 |', '| 2.0 Tetap | 4 | 8 | 2.0 (tetap) | M6–M7 |', '', '## Rancangan', '',
     '| Minggu | Tarikh | Tajuk | Standard Kandungan | Standard Pembelajaran | Catatan |', '|---|---|---|---|---|---|',
     '| M1 | 12–16 Jan | 1.0 Ubahan | 1.1 Ubahan Langsung | 1.1.1 A.<br>1.1.2 B. |  |',
     '| M6 | 16–20 Feb | **CUTI — TIADA PdP** |  |  | 16 Feb: CUTI |',
     '|  | 23–27 Mac | **CUTI PENGGAL 1** |  |  |  |'].join('\n');
   const v = parseRptView(md);
-  assert.deepStrictEqual(v.topics, [{ name: '1.0 Ubahan', sp: 9, weeks: 5, first: 1, span: 'M1–M5' }]);
+  assert.deepStrictEqual(v.topics.map(t => t.weeks), [5, 2]); // "2.0 (tetap)" is a number too
   assert.strictEqual(v.weeks.length, 3);
   assert.deepStrictEqual(v.weeks[0], { n: 1, dates: '12–16 Jan', off: '', topics: ['1.0 Ubahan'], standards: ['1.1 Ubahan Langsung'], sp: ['1.1.1 A.', '1.1.2 B.'], note: [] });
   assert.strictEqual(v.weeks[1].off, 'CUTI — TIADA PdP');
@@ -179,3 +177,10 @@ assert.deepStrictEqual(sm.watch.map(w => w.name), ['Chong', 'Farid']); // 30 fai
 assert.strictEqual(gradeOf(89.5) + gradeOf(90) + gradeOf(39), 'AA+G');
 assert.throws(() => parseMarkah('| Nama | PA1 |\n|---|---|\n| Ali | 101 |'), /not a mark from 0 to 100/);
 assert.throws(() => parseMarkah('nothing'), /no marks table/);
+
+// A Refleksi edit is a difference (re-importing must not overwrite it silently)
+assert.strictEqual(diffRekod(rekod, rekod.replace('| 7.1.2 | diajar | 35 |  |', '| 7.1.2 | diajar | 35 |  | 2'), 'f.md').length, 1);
+import { parseDifficulty } from '../src/core/parse/difficulty.js';
+assert.throws(() => parseDifficulty('| 3.0 | 0 |'), /more than 0 fixed weeks/);
+
+console.log('app-logic: all tests passed');

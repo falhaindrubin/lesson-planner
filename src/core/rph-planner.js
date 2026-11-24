@@ -27,7 +27,7 @@ function planRows({ rows, sp, spTime = null, start = '', file = 'rekod' }) {
     if (!spTime) return r.minutes;
     const m = spTime.get(sp[i].code);
     if (m == null) { warnings.push(`SP ${sp[i].code} is not in Peruntukan SP; using ${r.minutes} min`); return r.minutes; }
-    return m;
+    return Math.max(m, MIN_REMAINDER); // an SP in a no-PdP week has 0 min: it must not let a lesson swallow every SP after it
   };
   const left = (i, r) => (i === idx && remaining != null ? remaining : needed(i, r));
 

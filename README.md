@@ -53,8 +53,8 @@ node src/cli/rpt.js --dskp sample/dskp-mat-t4.md --takwim sample/takwim-smly-202
 node test/rpt.js
 ```
 SPs are spread up to the form's final exam (PAT / UASA / Percubaan SPM), keeping the last
-2 weeks for revision (Form 4 2026: teach to M34, revise M35–M36). Change with `--ulang-kaji <n>`,
-or fix the last teaching week with `--tamat <week>`.
+2 weeks for revision (Form 4 2026: teach to M34, revise M35–M36). Change with `--revision-weeks <n>`,
+or fix the last teaching week with `--end <week>`.
 Always applied: half the topics before the mid-year exam (PPT); fixed weeks per topic
 from the difficulty file (e.g. Matematik T4 topic 10.0 = 2 weeks).
 Open the `.html` in a browser and print to PDF (A4 landscape).

@@ -13,7 +13,7 @@ function parseRptView(md) {
     const c = cells(line);
     if (section === 'Ringkasan' && /^\d+\.\d+ /.test(c[0])) {
       const span = (c[4] || '').match(/M(\d+)/);
-      topics.push({ name: c[0], sp: Number(c[1]), weeks: Number(c[3]), first: span ? Number(span[1]) : null, span: c[4] });
+      topics.push({ name: c[0], sp: Number(c[1]), weeks: parseFloat(c[3]) || 0, first: span ? Number(span[1]) : null, span: c[4] });
     } else if (section === 'Rancangan' && /^(M\d+)?$/.test(c[0]) && c.length >= 6 && c[1] && !/^-+$/.test(c[0])) {
       const off = /^\*\*(.+)\*\*$/.exec(c[2]);
       weeks.push({ n: c[0] ? Number(c[0].slice(1)) : null, dates: c[1], off: off ? off[1] : '', topics: list(c[2]), standards: list(c[3]), sp: list(c[4]), note: list(c[5]) });

@@ -2,6 +2,14 @@
 
 Things for **me (the teacher)** to do. Decisions and background: [docs/discussion.md](docs/discussion.md).
 
+## From the 2026-11-24 audit (not done yet)
+- [ ] Peeking at a future week writes its rekod rows to IndexedDB (`recalc` -> `keepRekod`); confirm in the browser, then make preview not persist
+- [ ] Weeks before the earliest timetable error in the app (`No timetable in force`); use the earliest-timetable fallback in `syncRekod` / `classSummary`
+- [ ] Files screen has no way to remove a stored file: add a "Clear stored files" button
+- [ ] `tools/serve.js`: add a path separator to the root check and catch `decodeURIComponent` errors; `app/preview.js` `esc()` should escape `"`
+- [ ] Repo is public and holds your name, school and timetable (`sample/`): make it private or move real data out
+- [ ] Add a regression test for the PJ zero-minute week (many SPs in one lesson)
+
 ## Next session (2026-11-05)
 - [ ] **Read the marks design** (docs/superpowers/specs/2026-11-05-marks-entry-dashboard-design.md) and answer section 10; approve or correct it
 - [ ] Check the new RPTs (MAT T4, ASK T1, SK T4, PJPK T2) and confirm the PK 4.0 week
