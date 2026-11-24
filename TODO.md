@@ -33,10 +33,9 @@ Things for **me (the teacher)** to do. Decisions and background: [docs/discussio
 - [ ] Add the other classes from `test/data/kelas-semua.md` to `sample/kelas-2026-sebenar.md` with Bil. murid and Mula (ASK 1S, SK 4H, PK/PJ 2D 2J) — PK/PJ run without SP until their DSKP is added
 - [ ] Check `sample/acara-2026.md` (events) and add Batal days you already know
 - [ ] Optional: copy `sample/aktiviti-umum.md` per subject and point the Aktiviti column at it
-- [ ] Optional: try the stopgap script ([apps-script/Code.gs](apps-script/Code.gs)) on the ASK Sheet for M36
 
 ## RPH pipeline (built 2026-10-03, branch `rph-pipeline`)
-- [x] Say **"go"** for the design spec — RPH pipeline spec, plan and code done ([spec](docs/superpowers/specs/2026-10-03-rph-pipeline-design.md))
+- [x] Say **"go"** for the design spec — RPH pipeline spec, plan and code done
 - [x] `rph-pipeline` merged to `main` (PR #1)
 - [x] Decide the **next sub-project** — the **web app** (see below)
 - [ ] Decide on the deferred minors if any bother you (list in `docs/next-session.md`): e.g. blank Status on a lesson counts as "not taught"; text typed in Kehadiran is reduced to its number
