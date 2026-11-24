@@ -1,9 +1,8 @@
 // Week screen (layout A): lesson cards on the left, RPH preview on the right.
 // Cards redraw at once after a mark; the preview follows (W13).
 import { state, mark, setTab, timetableOn } from './state.js';
-import { STATUS_OPTIONS, statusLabel, needsReason } from './logic/status.js';
+import { STATUS_OPTIONS, statusLabel, needsReason, positionWords } from './logic/words.js';
 import { updatePreview, scrollToLesson } from './preview.js';
-import { positionWords } from './logic/words.js';
 import { timetableGrid, time24 } from './logic/timetable-grid.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

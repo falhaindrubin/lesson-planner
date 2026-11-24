@@ -1,7 +1,7 @@
 // Apply the teacher's mark to one lesson in a rekod file's text. Only that row's Status,
 // Kehadiran and Catatan cells change; runWeek then rebuilds the rest of the file.
 import { cells, periodRange } from '../../src/core/index.js';
-import { needsReason } from './status.js';
+import { needsReason } from './words.js';
 
 // '|' would break the table; a line break would break the row
 const cell = s => String(s == null ? '' : s).replace(/\|/g, '/').replace(/\s*\r?\n\s*/g, ' ').trim();

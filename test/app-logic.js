@@ -1,7 +1,7 @@
 // node test/app-logic.js — the app's pure modules (paths, statuses, wording, marking, rekod diff)
 import assert from 'node:assert';
 import { dirOf, baseName, resolvePath, findFile, importKey } from '../app/logic/paths.js';
-import { STATUS_OPTIONS, statusLabel, needsReason } from '../app/logic/status.js';
+import { STATUS_OPTIONS, statusLabel, needsReason } from '../app/logic/words.js';
 import { classLabel, positionWords, rptWeeksWords, percentDone, fitWords } from '../app/logic/words.js';
 import { applyMark } from '../app/logic/marking.js';
 import { parseRpt } from '../src/core/parse/rpt.js';

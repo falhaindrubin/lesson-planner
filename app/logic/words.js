@@ -1,4 +1,10 @@
-// English wording of a ClassSummary (src/core/position.js) for the badges and the Classes dashboard
+// English wording for the app: ClassSummary text (src/core/position.js) for the badges and Classes dashboard, and rekod status labels
+const STATUS_OPTIONS = ['diajar', 'ditunda', 'batal'];
+const LABELS = { diajar: 'Done', ditunda: 'Postponed', batal: 'Cancelled' };
+
+const statusLabel = s => LABELS[s] || '';
+// Postponed and Cancelled need a reason typed by the teacher (W5)
+const needsReason = s => s === 'ditunda' || s === 'batal';
 const titleCase = s => s.toLowerCase().replace(/\b\p{L}/gu, c => c.toUpperCase());
 const classLabel = s => `${s.classCode} ${titleCase(s.subjectName)}`;
 const weeksText = n => `${n} week${n === 1 ? '' : 's'}`;
@@ -28,4 +34,4 @@ function fitWords(s) {
   return `${classLabel(s)}: needs ${n(s.fit.need)} min for the remaining SPs, has ${n(s.fit.have)} min until M${s.fit.endWeek} — consider combining SPs`;
 }
 
-export { classLabel, positionWords, rptWeeksWords, percentDone, fitWords };
+export { STATUS_OPTIONS, statusLabel, needsReason, classLabel, positionWords, rptWeeksWords, percentDone, fitWords };

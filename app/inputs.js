@@ -2,7 +2,7 @@
 import { state, setProfile, chooseClassFile, importFiles, confirmRekod, dropConflict } from './state.js';
 import { baseName } from './logic/paths.js';
 import { diffSummary } from './logic/rekod-diff.js';
-import { statusLabel } from './logic/status.js';
+import { statusLabel } from './logic/words.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
