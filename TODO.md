@@ -46,10 +46,10 @@ Things for **me (the teacher)** to do. Decisions and background: [docs/discussio
 - [x] Say **"go"** for the design spec — RPH pipeline spec, plan and code done
 - [x] `rph-pipeline` merged to `main` (PR #1)
 - [x] Decide the **next sub-project** — the **web app** (see below)
-- [ ] Decide on the deferred minors if any bother you (list in `docs/next-session.md`): e.g. blank Status on a lesson counts as "not taught"; text typed in Kehadiran is reduced to its number
+- [ ] Decide on the deferred minors if any bother you: e.g. blank Status on a lesson counts as "not taught"; text typed in Kehadiran is reduced to its number
 - [ ] Switch to real use in a new week: set Rekod/Output to `../rekod/2026` and `../output/rph`, Mula to 4S's current SP
 
-## Web app (first slice built and merged to `main` 2026-10-03; details in [docs/next-session.md](docs/next-session.md))
+## Web app (first slice built and merged to `main` 2026-10-03)
 - [x] **Try the app in the browser**: checked headless on 2026-10-29. Everything passed except offline after a first visit. Fixed and verified 2026-10-30 (the page hands the service worker its loaded files; one online visit now caches 41 files).
 - [ ] Optional: click through it yourself (`node tools/serve.js` → http://localhost:8080/app/) and try **Print week** to a real PDF
 - [x] Repo is **public**; public **rph-mate** repo created (2026-10-30)
