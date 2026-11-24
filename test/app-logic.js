@@ -4,7 +4,7 @@ import { dirOf, baseName, resolvePath, findFile, importKey } from '../app/logic/
 import { STATUS_OPTIONS, statusLabel, needsReason } from '../app/logic/status.js';
 import { classLabel, positionWords, rptWeeksWords, percentDone, fitWords } from '../app/logic/words.js';
 import { applyMark } from '../app/logic/marking.js';
-import { parseRptView } from '../app/logic/rpt-view.js';
+import { parseRpt } from '../src/core/parse/rpt.js';
 import { diffRekod, diffSummary } from '../app/logic/rekod-diff.js';
 import { weekChip, weekGroups } from '../app/logic/week-pick.js';
 import { clock, time24, dayNameOf, timetableGrid } from '../app/logic/timetable-grid.js';
@@ -147,19 +147,20 @@ assert.strictEqual(diffRekod(rekod, rekod.replace('| 7.1.2 | diajar | 35 |  |', 
 
 // RPT view
 {
-  const md = ['## Ringkasan', '', '| Tajuk | SP | Kesukaran | Agihan (minggu) | Minggu takwim |', '|---|---|---|---|---|',
+  const md = ['- Sukatan tamat: M7', '', '## Peruntukan SP', '', '| SP | Minggu |', '|---|---|', '| 1.1.1 | 1.0 |', '', '## Ringkasan', '', '| Tajuk | SP | Kesukaran | Agihan (minggu) | Minggu takwim |', '|---|---|---|---|---|',
     '| 1.0 Ubahan | 9 | 18 | 5.0 | M1–M5 |', '| 2.0 Tetap | 4 | 8 | 2.0 (tetap) | M6–M7 |', '', '## Rancangan', '',
     '| Minggu | Tarikh | Tajuk | Standard Kandungan | Standard Pembelajaran | Catatan |', '|---|---|---|---|---|---|',
     '| M1 | 12–16 Jan | 1.0 Ubahan | 1.1 Ubahan Langsung | 1.1.1 A.<br>1.1.2 B. |  |',
     '| M6 | 16–20 Feb | **CUTI — TIADA PdP** |  |  | 16 Feb: CUTI |',
     '|  | 23–27 Mac | **CUTI PENGGAL 1** |  |  |  |'].join('\n');
-  const v = parseRptView(md);
+  const v = parseRpt(md);
   assert.deepStrictEqual(v.topics.map(t => t.weeks), [5, 2]); // "2.0 (tetap)" is a number too
-  assert.strictEqual(v.weeks.length, 3);
-  assert.deepStrictEqual(v.weeks[0], { n: 1, dates: '12–16 Jan', off: '', topics: ['1.0 Ubahan'], standards: ['1.1 Ubahan Langsung'], sp: ['1.1.1 A.', '1.1.2 B.'], note: [] });
-  assert.strictEqual(v.weeks[1].off, 'CUTI — TIADA PdP');
-  assert.strictEqual(v.weeks[2].n, null);
-  assert.throws(() => parseRptView('# empty'), /Rancangan/);
+  assert.strictEqual(v.rows.length, 3);
+  assert.deepStrictEqual(v.rows[0], { n: 1, dates: '12–16 Jan', off: '', topics: ['1.0 Ubahan'], standards: ['1.1 Ubahan Langsung'], sp: ['1.1.1 A.', '1.1.2 B.'], note: [] });
+  assert.strictEqual(v.rows[1].off, 'CUTI — TIADA PdP');
+  assert.strictEqual(v.rows[2].n, null);
+  assert.deepStrictEqual(v.weeks, [{ n: 1, sp: ['1.1.1', '1.1.2'] }, { n: 6, sp: [] }]); // the planner's view of the same table
+  assert.throws(() => parseRpt('# empty'), /Sukatan tamat/);
 }
 
 // markah (Marks tab)
