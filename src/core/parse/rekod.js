@@ -1,5 +1,5 @@
 // rekod-<class>-<subject>.md -> [PdP row]
-// Written by src/cli/rph.js, edited by the teacher after teaching. Only table rows are read.
+// Written by the app (Save rekod), edited by the teacher after teaching. Only table rows are read.
 //   SP:        codes in the cell in order (n.n.n), or a topic code n.0 = revision
 //   Status:    diajar / ditunda / batal (any case); blank for exams
 //   Kehadiran: the first number is read ('33/35' -> 33)

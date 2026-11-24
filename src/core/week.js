@@ -1,6 +1,6 @@
 // One week for every class in the class file: sync each rekod, build the RPH pages per subject,
 // and summarise each class's position. Pure: every file comes through read(path), with paths
-// exactly as written in the class file (relative to its folder). Used by the CLI and the app.
+// exactly as written in the class file (relative to its folder). Used by the app.
 import { parseClasses } from './parse/classes.js';
 import { parseTakwim } from './parse/takwim.js';
 import { parseTimetable } from './parse/timetable.js';

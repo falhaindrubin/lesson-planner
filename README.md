@@ -41,11 +41,7 @@ node tools/release.js ../rph-mate   # copy the app into the public rph-mate chec
 Pick your `sample/` and `output/` folders once on the Files screen and type your name in Profile. The Week tab shows the week's lessons and RPH pages; mark Done / Postponed / Cancelled (a reason is required for the last two), print the week, and use **Save rekod** to download the updated `rekod-*.md` back into your Rekod folder.
 
 ## Weekly RPH
-```
-node src/cli/rph.js --classes sample/kelas-2026-sebenar.md --week 40
-node test/all.js                                         # all tests
-```
-Writes `rekod-<kelas>-<subjek>.md` (one row per lesson) and `<tahun>-M<n>-<SUBJEK>.html` (one RPH per A4 page; print to PDF from the browser). Weekly cycle: run it on the weekend, print, and after teaching edit only the exception rows in the rekod (`ditunda` + reason, `batal`, Kehadiran, Catatan). The next run re-teaches postponed SPs and prints each class's position against the RPT.
+Use the web app: the Week tab plans each week, you mark lessons Done / Postponed / Cancelled, and **Save rekod** writes `rekod-<kelas>-<subjek>.md` back to your Rekod folder. Tests: `npm test`.
 
 ## RPT generator
 ```

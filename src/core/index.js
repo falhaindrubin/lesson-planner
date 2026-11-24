@@ -1,4 +1,4 @@
-// Core of the app: pure functions only (no I/O). Shared by the CLI and the browser app.
+// Core of the app: pure functions only (no I/O). Shared by the RPT CLI and the browser app.
 export * from './util.js';
 export * from './parse/dskp.js';
 export * from './parse/difficulty.js';
