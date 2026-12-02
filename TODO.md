@@ -6,7 +6,7 @@ Things for **me (the teacher)** to do. Decisions and background: [docs/discussio
 - [ ] In Chrome / Edge: press **Save**, pick the folder it names (`2026` for rekod, `sample` for timetables), choose **Allow on every visit**; mark a lesson and check the file changes on disk with no download
 - [ ] Create the **2027 folder** in Google Drive (Drive for desktop) and tell Claude its path; Claude puts the takwim, timetable, DSKPs, RPTs and class file there
 - [ ] Review the draft **`sample/aktiviti-pdpr.md`** (PdPR activities) and correct it
-- [ ] For the **Saturday agent**: Calendar connected and the 2027 folder shared with the Gmail account (done 2026-12-02); start a **new session** so the Calendar tool loads, then ask Claude to set the agent up
+- [x] **Saturday agent** set up 2026-12-02 (cloud scheduled task "Saturday RPH reminder", Sat 09:00): check its first real alert in January; manage at https://claude.ai/code/routines/trig_01Njx9x7RYxgh1emSN7CwyTQ
 - [ ] **Cancel day / Mark event** on the Week tab: use them instead of editing the Batal / Hari acara tables; say what is awkward
 - [ ] **Timetable tab**: next time the school changes the timetable, use **New timetable from a date…** instead of sending it to Claude; say what is awkward
 - [ ] Press **Print all subjects** on the Week tab and check one PDF holds every subject's RPH

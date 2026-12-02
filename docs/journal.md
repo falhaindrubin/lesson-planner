@@ -30,7 +30,7 @@ One entry per working session, newest first. What changed, what was decided and 
   - **The app reads its folder directly** (Pick a folder = read + write access) and re-reads it on opening and on return. A changed rekod is a conflict only when the app has unsaved changes to it.
 
 - **Weekend RPH reminder** (`app/logic/reminder.js`): the teacher saves the week's RPH PDF into the Drive year folder and uploads it to Google Classroom. Friday–Sunday a banner asks for next week's RPH (saved = its PDF is in the folder, found by name `… - RPH - M42.pdf`); Monday–Thursday the current week is overdue until **Uploaded to Classroom** is pressed, logged in `rph-dihantar.md` in the year folder. One-subject prints are named `… - RPH - M42 - M3`.
-- **Saturday agent (not set up):** a scheduled Claude run would read the Drive folder (takwim, `rph-dihantar.md`, PDF names) and create a Google Calendar event as the alert. Needs the Google Calendar connector (not connected) and the 2027 folder path.
+- **Saturday agent:** cloud scheduled task "Saturday RPH reminder" (`trig_01Njx9x7RYxgh1emSN7CwyTQ`), Saturdays 09:00 MYT. Reads the year folder on Drive (shared with the Gmail account): takwim week number of the coming Monday, RPH PDF names, `rph-dihantar.md`. If next week is not saved and uploaded (or last week not marked uploaded), it adds one Calendar event, Sunday 20:00, without duplicates. Read-only on Drive. Holiday weeks: nothing.
 
 **Decided:** markdown stays as the storage format under the hood (backup, readable, free sync through a Drive/OneDrive folder); the goal is that the teacher never edits it. RPH pages are never stored; they are rebuilt from the rekod.
 
