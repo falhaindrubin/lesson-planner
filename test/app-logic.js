@@ -89,8 +89,14 @@ const changed = rekod.replace('| 7.1.2 | diajar | 35 |  |', '| 7.1.2 | ditunda |
   + '| M36 | 2026-10-12 | Isnin | 2–3 | 7:30–8:30 | pdp | X-Break | 7.1.3 | diajar | 35 |  |\n';
 const d = diffRekod(rekod, changed, 'f.md');
 assert.deepStrictEqual(d.map(x => x.label), ['M35 Tue', 'M36 Mon']);
-assert.deepStrictEqual(d[0].stored, { status: 'diajar', sp: '7.1.2', attendance: 35, note: '', refleksi: '' });
-assert.deepStrictEqual(d[0].file, { status: 'ditunda', sp: '7.1.2', attendance: 35, note: 'Mesyuarat', refleksi: '' });
+assert.deepStrictEqual(d[0].stored, { status: 'diajar', sp: '7.1.2', attendance: 35, note: '', refleksi: '', activity: '' });
+assert.deepStrictEqual(d[0].file, { status: 'ditunda', sp: '7.1.2', attendance: 35, note: 'Mesyuarat', refleksi: '', activity: '' });
+// Aktiviti column: a mark sets this lesson's template; a mark without one keeps it; the diff sees it
+const pdpr = applyMark(rekod, tue, { status: 'diajar', attendance: 35, note: '', activity: 'aktiviti-pdpr.md' });
+assert.ok(pdpr.includes('| 7.1.2 | diajar | 35 |  |  | aktiviti-pdpr.md |'));
+assert.ok(applyMark(pdpr, tue, { status: 'diajar', attendance: 30, note: '' }).includes('| 30 |  |  | aktiviti-pdpr.md |'));
+assert.strictEqual(diffRekod(rekod, pdpr, 'f.md').length, 1);
+assert.strictEqual(diffRekod(rekod, pdpr, 'f.md', '2026-10-01').length, 1); // a future lesson with a template is an edit
 assert.strictEqual(d[1].stored, null);
 assert.strictEqual(diffSummary(d), '2 lessons differ: M35 Tue, M36 Mon');
 assert.strictEqual(diffSummary(d.slice(0, 1)), '1 lesson differs: M35 Tue');
@@ -165,19 +171,155 @@ assert.strictEqual(diffRekod(rekod, rekod.replace('| 7.1.2 | diajar | 35 |  |', 
 
 // markah (Marks tab)
 import fs from 'node:fs';
-import { parseMarkah, summarise, gradeOf } from '../app/logic/markah.js';
-const mk = parseMarkah(fs.readFileSync(new URL('./data/markah-4S-M3.md', import.meta.url), 'utf8'));
-assert.deepStrictEqual(mk.tests, ['PA1', 'PPT', 'PAT']);
-assert.strictEqual(mk.students.length, 6);
-assert.deepStrictEqual(mk.students[3].marks, [60, 62, null]); // TH = no mark
-const sm = summarise(mk);
-assert.strictEqual(sm.latest, 2);
-assert.strictEqual(sm.per[2].sat, 4);
-assert.strictEqual(sm.per[0].avg, (78 + 92 + 45 + 60 + 85 + 50) / 6);
-assert.deepStrictEqual(sm.watch.map(w => w.name), ['Chong', 'Farid']); // 30 fails; 66 -> 48 is down 18
-assert.strictEqual(gradeOf(89.5) + gradeOf(90) + gradeOf(39), 'AA+G');
-assert.throws(() => parseMarkah('| Nama | PA1 |\n|---|---|\n| Ali | 101 |'), /not a mark from 0 to 100/);
-assert.throws(() => parseMarkah('nothing'), /no marks table/);
+import * as MK from '../app/logic/markah.js';
+{
+  const text = fs.readFileSync(new URL('./data/markah-4S-M3.md', import.meta.url), 'utf8');
+  const mk = MK.parseMarkah(text, 'm.md');
+  assert.deepStrictEqual(mk.tests.map(t => [t.code, t.outOf, t.scale]), [['PPSA', [40, 100], 'SPM'], ['PAT', [40, 80], '']]);
+  assert.deepStrictEqual(MK.paperCols(mk.tests[0]), ['PPSA K1', 'PPSA K2']);
+  assert.deepStrictEqual(MK.paperCols({ code: 'UJ', outOf: [70] }), ['UJ']);
+  // Two papers: % = total ÷ 140 (Ali 30 + 70 = 100 → 71.4% = A- on SPM)
+  const ali = MK.result(mk.tests[0], mk.rows[0], 4);
+  assert.strictEqual(ali.pct.toFixed(1), '71.4');
+  assert.strictEqual(ali.grade, 'A-');
+  assert.deepStrictEqual(MK.result(mk.tests[0], mk.rows[3], 4), { pct: null, absent: true, grade: 'TH' }); // TH on every paper
+  assert.strictEqual(MK.result(mk.tests[1], mk.rows[4], 4).pct, null); // no marks yet
+  // Blank scale: SPM for Form 4–5, PT3 for Forms 1–3
+  assert.strictEqual(MK.result(mk.tests[1], mk.rows[2], 4).grade, 'G'); // 28 / 120 = 23%
+  assert.strictEqual(MK.result(mk.tests[1], mk.rows[2], 2).grade, 'F');
+  // Class list order first; Lama has marks but is not on the list → extra at the end
+  const names = ['Siti', 'Ali', 'Chong', 'Devi', 'Baru'];
+  assert.deepStrictEqual(MK.gridRows(mk, names).map(r => r.name + (r.extra ? '*' : '')), ['Siti', 'Ali', 'Chong', 'Devi', 'Baru', 'Lama*']);
+  const sm = MK.summarise(mk, names, 4);
+  assert.strictEqual(sm.students, 6);
+  assert.deepStrictEqual([sm.per[0].sat, sm.per[0].absent, sm.per[0].below], [4, 1, 1]); // Chong 40/140 = 28.6%
+  assert.strictEqual(sm.latest.test.code, 'PAT');
+  assert.strictEqual(sm.per[1].sat, 4);
+  assert.ok(Math.abs(sm.change - (sm.per[1].avg - sm.per[0].avg)) < 1e-9);
+  // Round trip: render then parse gives the same tests and rows
+  const again = MK.parseMarkah(MK.renderMarkah(mk, { classCode: '4S', subject: 'M3', year: 2026 }), 'r.md');
+  assert.deepStrictEqual(again, mk);
+  // Grades on band edges, per scale
+  assert.strictEqual(MK.gradeOf(89.5) + MK.gradeOf(90) + MK.gradeOf(39), 'AA+G');
+  assert.strictEqual(['PT3', 'UASA-24', 'SMLY-MR'].map(s => MK.gradeOf(85, s) + MK.gradeOf(20, s)).join(' '), 'AF AE AG');
+  // Typed marks
+  assert.strictEqual(MK.checkMark(' th ', 40), 'TH');
+  assert.strictEqual(MK.checkMark('40', 40), '40');
+  assert.throws(() => MK.checkMark('41', 40), /not between 0 and 40/);
+  assert.throws(() => MK.checkMark('abc', 40), /not a mark/);
+  assert.throws(() => MK.checkTp('7'), /not 1 to 6/);
+  assert.throws(() => MK.parseOutOf('40+'), /not an "out of"/);
+  assert.throws(() => MK.parseMarkah(text.replace('| 38 | 92 |', '| 41 | 92 |'), 'm.md'), /m\.md:\d+: Siti, PPSA K1: 41 is not between 0 and 40/);
+  assert.throws(() => MK.parseMarkah(text.replace('| SPM |', '| XYZ |'), 'm.md'), /Skala "XYZ"/);
+  // Class list file and pasted names (IC numbers, Bil and headers dropped)
+  assert.deepStrictEqual(MK.parseMurid(MK.renderMurid('4S', 2026, ['Ali', 'Siti'])), ['Ali', 'Siti']);
+  const pasted = MK.cleanNames('BIL\tNAMA\tNO KP\n1\tALI BIN ABU\t090101-12-1234\n2\tSITI AMINAH\t090202121234\n\n3  ALI BIN ABU');
+  assert.deepStrictEqual(pasted, { names: ['ALI BIN ABU', 'SITI AMINAH'], droppedIc: 2 });
+}
+
+// Timetable screen
+import * as TE from '../app/logic/timetable-edit.js';
+import { parseTimetable } from '../src/core/parse/timetable.js';
+{
+  const realText = fs.readFileSync(new URL('../sample/jwg-20261005.md', import.meta.url), 'utf8');
+  const real = parseTimetable(realText, 'jwg');
+  // Written again in the frozen format: the parser reads back the same slots; '## Bukan kelas' is kept
+  const out = TE.renderTimetable({ effectiveFrom: '2027-01-11', slots: real.slots.slice().reverse() }, { teacher: 'CIKGU', base: realText });
+  const back = parseTimetable(out, 'out');
+  assert.strictEqual(back.effectiveFrom, '2027-01-11');
+  assert.deepStrictEqual(back.slots, real.slots);
+  assert.ok(out.includes('## Bukan kelas') && out.includes('| Jumaat | 9 | 11:00–11:30 | B |'));
+  assert.deepStrictEqual(TE.slotProblems(real.slots), []);
+  // Overlap, end before start, no class
+  const isnin = real.slots.find(s => s.dayName === 'Isnin');
+  assert.deepStrictEqual(TE.slotProblems([isnin, { ...isnin, classCode: '1S', subject: 'ASK', periods: [3, 4] }]),
+    ['Isnin: 4S M3 (2–3) and 1S ASK (3–4) overlap']);
+  assert.deepStrictEqual(TE.slotProblems([{ dayName: 'Isnin', periods: [5, 4], classCode: '', subject: '' }]),
+    ['Lesson 1: choose the class', 'Lesson 1: ends before it starts']);
+  // Class file: the new version joins the Jadual line once
+  const kelas = '- Tahun: 2026\n- Jadual: jwg-20261005.md\n- Rekod: r\n';
+  assert.strictEqual(TE.addJadual(kelas, 'jwg-20270111.md'), '- Tahun: 2026\n- Jadual: jwg-20261005.md, jwg-20270111.md\n- Rekod: r\n');
+  assert.strictEqual(TE.addJadual(TE.addJadual(kelas, 'x.md'), 'x.md'), TE.addJadual(kelas, 'x.md'));
+  assert.throws(() => TE.addJadual('- Tahun: 2026', 'x.md'), /no "- Jadual:" line/);
+  assert.strictEqual(TE.fileFor('2027-01-11'), 'jwg-20270111.md');
+  // Choices: class file pairs, the tutorial code, and a timetable pair not in the class file
+  const ch = TE.lessonChoices([{ classCode: '4H', subject: 'SK', subjectName: 'SAINS KOMPUTER', tutorial: 'TUTORIAL' }], [{ classCode: '5A', subject: 'M3' }]);
+  assert.deepStrictEqual(ch.map(c => c.value), ['4H|SK', '4H|TUTORIAL', '5A|M3']);
+  assert.strictEqual(TE.endLabel(3), '3 · 8:30');
+}
+
+// Week view day buttons: Batal / Hari acara rows in the class file
+import * as DE from '../app/logic/day-events.js';
+import { parseEvents, parseClasses } from '../src/core/index.js';
+{
+  const real = fs.readFileSync(new URL('../sample/kelas-2026-sebenar.md', import.meta.url), 'utf8');
+  // Empty Batal table (header only): the row goes under its header
+  const t1 = DE.addDayRow(real, 'Batal', ['2026-11-20', '4', 'Ujian | SEGAK']);
+  assert.deepStrictEqual(parseEvents(t1, 'k').cancellations, [{ date: '2026-11-20', target: '4', reason: 'Ujian / SEGAK' }]);
+  // In date order, before a later row
+  const t2 = DE.addDayRow(t1, 'Batal', ['2026-11-18', '', 'Mesyuarat']);
+  assert.deepStrictEqual(parseEvents(t2, 'k').cancellations.map(c => c.date), ['2026-11-18', '2026-11-20']);
+  const t3 = DE.addDayRow(t2, 'Hari acara', ['2026-11-25', 'Hari Sukan', '1, 2']);
+  const ev = parseEvents(t3, 'k').eventDays;
+  assert.strictEqual(ev.length, 28);
+  assert.deepStrictEqual(ev.find(e => e.date === '2026-11-25'), { date: '2026-11-25', name: 'Hari Sukan', forms: [1, 2] });
+  assert.ok(ev.findIndex(e => e.date === '2026-11-25') < ev.findIndex(e => e.date === '2026-12-03')); // date order
+  // The class rows are untouched; removing gives back the events as before
+  assert.deepStrictEqual(parseClasses(t3, 'k'), parseClasses(real, 'k'));
+  const back = DE.removeDayRow(DE.removeDayRow(DE.removeDayRow(t3, 'Hari acara', '2026-11-25', 'Hari Sukan'), 'Batal', '2026-11-18', ''), 'Batal', '2026-11-20', '4');
+  assert.deepStrictEqual(parseEvents(back, 'k'), parseEvents(real, 'k'));
+  assert.throws(() => DE.removeDayRow(real, 'Batal', '2026-01-01', ''), /No Batal row for 2026-01-01/);
+  // A class file without the sections: added at the end with headers
+  const bare = '- Tahun: 2026\n\n| Kelas |\n';
+  assert.deepStrictEqual(parseEvents(DE.addDayRow(bare, 'Batal', ['2026-11-20', '4S', 'Kursus']), 'k').cancellations, [{ date: '2026-11-20', target: '4S', reason: 'Kursus' }]);
+  assert.strictEqual(DE.targetWords('') + '/' + DE.targetWords('4') + '/' + DE.targetWords('4S'), 'all classes/Form 4/4S');
+  assert.ok(DE.covers('', '4S', 4) && DE.covers('4', '4S', 4) && DE.covers('4S', '4S', 4) && !DE.covers('2', '4S', 4));
+}
+
+// Edit classes screen: the class table and header lines are rewritten, the rest is kept
+import * as CE from '../app/logic/class-edit.js';
+{
+  const real = fs.readFileSync(new URL('../sample/kelas-2026-sebenar.md', import.meta.url), 'utf8');
+  const K0 = parseClasses(real, 'k');
+  const rows = K0.classes.map(({ line, ...c }) => c);
+  // Unchanged rows: same classes, events and other lines
+  const same = CE.writeClasses(real, { teacher: K0.teacher, takwim: K0.takwim }, rows);
+  assert.deepStrictEqual(parseClasses(same, 'k').classes.map(({ line, ...c }) => c), rows);
+  assert.deepStrictEqual(parseEvents(same, 'k'), parseEvents(real, 'k'));
+  assert.ok(same.includes('Kelas sebenar guru, bermula M39'));
+  // A change, a new class and a new teacher name
+  const changed = CE.writeClasses(real, { teacher: 'CIKGU BARU', takwim: 'takwim-2027.md' },
+    [{ ...rows[0], pupils: 33 }, ...rows.slice(1), { ...CE.emptyClass(), classCode: '5A', fullName: '5 AMANAH', form: 5, subject: 'M3', subjectName: 'MATEMATIK', activities: 'aktiviti-umum.md', pupils: 30, start: '1.1.1' }]);
+  const K2 = parseClasses(changed, 'k');
+  assert.deepStrictEqual([K2.teacher, K2.takwim, K2.classes.length, K2.classes[0].pupils, K2.classes.at(-1).classCode], ['CIKGU BARU', 'takwim-2027.md', 8, 33, '5A']);
+  assert.strictEqual(parseEvents(changed, 'k').eventDays.length, 27);
+  // Paths from the class file's folder
+  assert.strictEqual(CE.relPath('sample', 'output/rpt.md'), '../output/rpt.md');
+  assert.strictEqual(CE.relPath('sample', 'sample/dskp.md'), 'dskp.md');
+  assert.strictEqual(CE.relPath('', 'dskp.md'), 'dskp.md');
+  assert.strictEqual(CE.relPath('a/b', 'a/c/x.md'), '../c/x.md');
+}
+
+// Weekend RPH reminder
+import * as RM from '../app/logic/reminder.js';
+import { buildCalendar, parseTakwim } from '../src/core/index.js';
+{
+  const cal = buildCalendar(parseTakwim(fs.readFileSync(new URL('../sample/takwim-smly-2026.md', import.meta.url), 'utf8')));
+  const T = 'FALHAIND RUBIN - RPH - ';
+  // Friday 13 Nov (M40): next week M41 is due; not saved yet
+  assert.deepStrictEqual(RM.rphDue({ calendar: cal, today: '2026-11-13' }), { week: 41, saved: false, overdue: false });
+  // Saturday: the whole-week PDF is in the folder → saved; per-subject PDFs count only when every subject has one
+  assert.strictEqual(RM.rphDue({ calendar: cal, today: '2026-11-14', pdfNames: [`RPH 2026/${T}M41.pdf`] }).saved, true);
+  assert.strictEqual(RM.rphDue({ calendar: cal, today: '2026-11-14', pdfNames: [`${T}M41 - M3.pdf`], subjects: ['M3', 'ASK'] }).saved, false);
+  assert.strictEqual(RM.rphDue({ calendar: cal, today: '2026-11-14', pdfNames: [`${T}M41 - M3.pdf`, `${T}M41 - ASK.pdf`], subjects: ['M3', 'ASK'] }).saved, true);
+  assert.strictEqual(RM.rphDue({ calendar: cal, today: '2026-11-14', pdfNames: [`${T}M14.pdf`] }).saved, false); // another week
+  // Uploaded → no reminder; Monday not uploaded → overdue for the current week
+  assert.strictEqual(RM.rphDue({ calendar: cal, today: '2026-11-14', uploaded: new Map([[41, '2026-11-14']]) }), null);
+  assert.deepStrictEqual(RM.rphDue({ calendar: cal, today: '2026-11-16' }), { week: 41, saved: false, overdue: true });
+  // Log file round trip
+  const log = RM.renderSent(2026, new Map([[41, '2026-11-14'], [40, '2026-11-07']]));
+  assert.deepStrictEqual([...RM.parseSent(log)], [[40, '2026-11-07'], [41, '2026-11-14']]);
+}
 
 // A Refleksi edit is a difference (re-importing must not overwrite it silently)
 assert.strictEqual(diffRekod(rekod, rekod.replace('| 7.1.2 | diajar | 35 |  |', '| 7.1.2 | diajar | 35 |  | 2'), 'f.md').length, 1);

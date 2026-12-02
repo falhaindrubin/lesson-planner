@@ -5,13 +5,13 @@ import { parseRekod, periodRange, isEdited } from '../../src/core/index.js';
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const first = r => periodRange(r.periods)[0];
 const key = r => `${r.date} ${String(first(r)).padStart(2, '0')}`;
-const view = r => ({ status: r.status, sp: r.sp.join(', '), attendance: r.attendance, note: r.note, refleksi: r.refleksi });
+const view = r => ({ status: r.status, sp: r.sp.join(', '), attendance: r.attendance, note: r.note, refleksi: r.refleksi, activity: r.activity || '' });
 const same = (a, b) => JSON.stringify(view(a)) === JSON.stringify(view(b));
 
 // With `today`, rows after today that the teacher has not edited are rebuilt by runWeek on every run, so
 // they are not differences: such a row present on one side only is skipped, and when both sides have it only
 // Status, Catatan and Refleksi are compared (SP and attendance of a future row are rebuilt).
-const sameFuture = (a, b) => a.status === b.status && a.note === b.note && a.refleksi === b.refleksi;
+const sameFuture = (a, b) => a.status === b.status && a.note === b.note && a.refleksi === b.refleksi && (a.activity || '') === (b.activity || '');
 
 function diffRekod(storedText, fileText, file, today) {
   const a = new Map(parseRekod(storedText, 'stored rekod').map(r => [key(r), r]));

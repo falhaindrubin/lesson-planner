@@ -27,6 +27,7 @@ const text = h => h.replace(/<br>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/&nb
 assert.ok(html([row()]).includes('<title>FALHAIND RUBIN - RPH - M34</title>'));
 assert.strictEqual(R.rphTitle('FALHAIND RUBIN', 1), 'FALHAIND RUBIN - RPH - M01');
 assert.strictEqual(R.rphTitle('', 7), 'RPH - M07');
+assert.strictEqual(R.rphTitle('FALHAIND RUBIN', 42, 'M3'), 'FALHAIND RUBIN - RPH - M42 - M3'); // one subject's print
 
 // Like the example RPH ASK T1 M34
 const h = text(html([row()]));

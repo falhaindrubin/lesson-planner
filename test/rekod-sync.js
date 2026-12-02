@@ -116,13 +116,29 @@ assert.strictEqual(sync(blank, 35, '2026-10-03').rows[1].attendance, 35);
 // The week in the rekod must match the Tarikh (takwim): a typo M53 stops with file:line
 const wrong = viaFile(sync([], 35, '2026-10-03').rows);
 wrong[1].week = 53;
-assert.throws(() => sync(wrong, 36, '2026-10-09'), /rekod-1S-ASK\.md:11: Minggu M53 does not match Tarikh 2026-10-07 \(M35\)/);
+assert.throws(() => sync(wrong, 36, '2026-10-09'), /rekod-1S-ASK.md:12: Minggu M53 does not match Tarikh 2026-10-07 \(M35\)/);
 // A Tarikh outside the school weeks (term break) is refused too
 const breakRow = viaFile(sync([], 35, '2026-10-03').rows);
 breakRow[1].date = '2026-09-02';
-assert.throws(() => sync(breakRow, 36, '2026-10-09'), /rekod-1S-ASK\.md:11: Tarikh 2026-09-02 is not a day in a school week/);
+assert.throws(() => sync(breakRow, 36, '2026-10-09'), /rekod-1S-ASK.md:12: Tarikh 2026-09-02 is not a day in a school week/);
 
 // A class without a slot in the timetable (e.g. a mistyped Subjek) stops with a clear message
 assert.throws(() => sync([], 35, '2026-10-03', { cls: { ...cls, subject: 'MT3' } }), /1S MT3: no slot in the timetable/);
+
+// A future week that lost all its lessons (cancelled) while later weeks have rows: when the
+// cancellation is removed, that week is planned again (it was skipped: planning began at the next week with rows)
+{
+  const today = '2026-10-09'; // Friday of M35: M35's lessons are past, M36 and M37 are future
+  const planned = viaFile(sync(viaFile(sync([], 35, '2026-10-03').rows), 37, today).rows);
+  assert.deepStrictEqual([...new Set(planned.map(r => r.week))], [35, 36, 37]);
+  const cancelled = { ...events, cancellations: [{ date: '2026-10-12', target: '', reason: 'x' }, { date: '2026-10-14', target: '', reason: 'x' }] };
+  const gone = viaFile(sync(planned, 37, today, { events: cancelled }).rows);
+  assert.deepStrictEqual([...new Set(gone.map(r => r.week))], [35, 37]); // M36 has no lessons now
+  const back = sync(gone, 37, today);
+  assert.deepStrictEqual(back.rows.filter(r => r.week === 36).map(r => r.date), ['2026-10-12', '2026-10-14']);
+  // A rekod that starts later than today is not planned backwards
+  const late = viaFile(sync([], 39, '2026-10-03').rows);
+  assert.strictEqual(Math.min(...sync(late, 39, '2026-10-03').rows.map(r => r.week)), 39);
+}
 
 console.log('rekod-sync: all tests passed');

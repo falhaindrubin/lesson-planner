@@ -56,4 +56,25 @@ function classSummary({ cls, rows, sp, rpt, spTime, weeklyPdp, calendar, version
   return base;
 }
 
-export { position, fit, classSummary };
+// Expected vs real progress, as SPs finished by the end of each takwim week:
+// expected = the RPT's plan (an SP is finished in the last week it sits in);
+// actual = the class's rekod replayed up to today (null outside the rekod's weeks; the week before the
+// first rekod week holds the starting point, Mula).
+function progress({ rows, sp, rpt, spTime, start, calendar, today }) {
+  if (!sp.length || !rpt) return null;
+  const last = new Map();
+  for (const w of rpt.weeks) for (const c of w.sp) last.set(c, Math.max(last.get(c) || 0, w.n));
+  const weeks = calendar.weeks.map(w => w.n);
+  const expected = weeks.map(n => sp.filter(s => (last.get(s.code) ?? Infinity) <= n).length);
+  const past = rows.filter(r => r.date <= today);
+  const first = past.length ? Math.min(...past.map(r => r.week)) : null;
+  const now = (calendar.weeks.find(w => w.days.some(d => d.date >= today)) || calendar.weeks.at(-1)).n;
+  const actual = weeks.map(n => {
+    if (first == null || n < first - 1 || n > now) return null;
+    const { end } = planRows({ rows: past.filter(r => r.week <= n), sp, spTime, start });
+    return end.finished ? sp.length : end.idx;
+  });
+  return { weeks, expected, actual, total: sp.length };
+}
+
+export { position, fit, classSummary, progress };

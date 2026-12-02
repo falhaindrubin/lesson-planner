@@ -8,10 +8,10 @@ import { periodRange, range } from './util.js';
 
 const keyOf = r => `${r.date} ${periodRange(r.periods)[0]}`;
 
-// Edited by the teacher = Status or Catatan differs from the default. Attendance does not count:
-// future PdP has not happened, and a changed Bil. murid must not lock generated rows.
+// Edited by the teacher = Status, Catatan, Refleksi or Aktiviti differs from the default. Attendance does not
+// count: future PdP has not happened, and a changed Bil. murid must not lock generated rows.
 function isEdited(r) {
-  return r.status !== (r.kind === 'peperiksaan' ? '' : 'diajar') || r.note !== '' || !!r.refleksi;
+  return r.status !== (r.kind === 'peperiksaan' ? '' : 'diajar') || r.note !== '' || !!r.refleksi || !!r.activity;
 }
 
 function syncRekod({ rows, cls, classes, sp, spTime = null, calendar, versions, events, week, today, file = 'rekod' }) {
@@ -34,6 +34,11 @@ function syncRekod({ rows, cls, classes, sp, spTime = null, calendar, versions, 
   const kept = rows.filter(r => r.date <= today || isEdited(r));
   const lastWeek = rows.length ? Math.max(...rows.map(r => r.week)) : null;
   const ahead = rows.filter(r => r.date > today).map(r => r.week);
+  // Also the first week after today when the rekod already reaches it: a future week can have lost all its
+  // rows (a cancelled day) while later weeks still have rows, and must be planned again when it comes back
+  const firstWeek = rows.length ? Math.min(...rows.map(r => r.week)) : null;
+  const next = (calendar.weeks.find(w => w.days.some(d => d.date > today)) || {}).n;
+  if (next != null && firstWeek != null && next >= firstWeek && next <= lastWeek) ahead.push(next);
   const from = lastWeek == null ? week : Math.min(lastWeek + 1, ...ahead);
   const to = Math.max(week, lastWeek || 0);
 

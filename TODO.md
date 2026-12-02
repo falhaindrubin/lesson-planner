@@ -2,6 +2,16 @@
 
 Things for **me (the teacher)** to do. Decisions and background: [docs/discussion.md](docs/discussion.md).
 
+## From the 2026-12-02 usability audit
+- [ ] In Chrome / Edge: press **Save**, pick the folder it names (`2026` for rekod, `sample` for timetables), choose **Allow on every visit**; mark a lesson and check the file changes on disk with no download
+- [ ] Create the **2027 folder** in Google Drive (Drive for desktop) and tell Claude its path; Claude puts the takwim, timetable, DSKPs, RPTs and class file there
+- [ ] Review the draft **`sample/aktiviti-pdpr.md`** (PdPR activities) and correct it
+- [ ] For the **Saturday agent**: Calendar connected and the 2027 folder shared with the Gmail account (done 2026-12-02); start a **new session** so the Calendar tool loads, then ask Claude to set the agent up
+- [ ] **Cancel day / Mark event** on the Week tab: use them instead of editing the Batal / Hari acara tables; say what is awkward
+- [ ] **Timetable tab**: next time the school changes the timetable, use **New timetable from a date…** instead of sending it to Claude; say what is awkward
+- [ ] Press **Print all subjects** on the Week tab and check one PDF holds every subject's RPH
+- [ ] **Marks tab**: open a class, paste its names (Students), add a test (Tests: e.g. PPSA, out of 40+100), type marks; say what the cards or grid lack
+
 ## From the 2026-11-24 audit (not done yet)
 - [ ] Peeking at a future week writes its rekod rows to IndexedDB (`recalc` -> `keepRekod`); confirm in the browser, then make preview not persist
 - [ ] Weeks before the earliest timetable error in the app (`No timetable in force`); use the earliest-timetable fallback in `syncRekod` / `classSummary`
@@ -71,5 +81,6 @@ Things for **me (the teacher)** to do. Decisions and background: [docs/discussio
 
 ## Later (next year)
 - [x] 2027 KPM calendar → `sample/takwim-kpm-2027.md` (draft; some leave days estimated)
-- [ ] 2027: get the full KPM circular with **Lampiran C** (Cuti Tambahan KPM) to confirm the estimated days
+- [x] 2027: **Lampiran C** checked (2026-12-02): every estimated day was right; `takwim-kpm-2027.md` is final for the KPM layer and copied to the 2027 Drive folder
+- [ ] 2027: the school takwim (exam weeks) is still needed before any 2027 RPT can be generated
 - [ ] 2027 rollover: school takwim (exam weeks) + class list; add **Matematik T5 DSKP** if teaching Form 5

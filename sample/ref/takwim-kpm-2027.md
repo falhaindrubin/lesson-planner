@@ -1,35 +1,37 @@
-# Takwim KPM 2027 (Kumpulan B, Sabah) — DRAF
+# Takwim KPM 2027 (Kumpulan B, Sabah)
 
-- Sumber: `takwim-kpm-2027.pdf` (Lampiran B, Kalendar Akademik Tahun 2027, Kumpulan B) — imbasan satu muka surat, tarikh disalin dari imej
+- Sumber: `Kalendar Akademik Tahun 2027.pdf` (Lampiran B: tarikh penggal Kumpulan B; Lampiran C: Cuti Perayaan Tambahan KPM). Disemak dengan PDF penuh pada 2026-12-02.
 - Lapisan 1 sahaja (KPM). Lajur aktiviti sekolah (Pentadbiran, Kurikulum, HEM, Kokurikulum) **kosong** sehingga takwim SM Lok Yuk 2027 diterima. Tiada tarikh peperiksaan lagi.
 - Minggu persekolahan: M1 = 2027-01-04 … M44 = 2027-11-29. Nombor minggu ditulis pada hari Isnin sahaja.
 
 **Lajur Cuti / Perayaan**
 - Cuti penggal diisi pada setiap hari cuti mengikut Lampiran B.
+- Cuti Tambahan KPM mengikut Lampiran C (Kumpulan B, kecuali Sarawak).
 - Cuti umum kebangsaan dan cuti negeri Sabah 2027 diambil daripada senarai cuti umum yang diwartakan (tarikh Islam tertakluk kepada rukyah).
-- **(ANGGARAN)** = tidak dinyatakan dalam Lampiran B. Disimpulkan daripada jumlah hari KPM: KPM menolak cuti umum kebangsaan dan Cuti Tambahan KPM (cara yang sama seperti 2026), jadi hari yang hilang ialah cuti ganti atau Cuti Tambahan KPM. Sahkan dengan Lampiran C (Cuti Perayaan Tambahan KPM) surat siaran 2027.
 
 **Semakan**
-- Hari bekerja dalam penggal tolak cuti kebangsaan dan anggaran = jumlah hari KPM bagi setiap baris Lampiran B (13 baris) dan jumlah 203 hari (Penggal 1: 84, Penggal 2: 119).
+- Hari bekerja dalam penggal tolak cuti kebangsaan dan Cuti Tambahan KPM = jumlah hari KPM bagi setiap baris Lampiran B (13 baris) dan jumlah 203 hari (Penggal 1: 84, Penggal 2: 119).
+- Cuti ganti Tahun Baharu Cina (8 Feb) dan Maulidur Rasul (16 Ogo) tiada dalam Lampiran C, tetapi jumlah hari Lampiran B (Februari 14, Ogos 19) mengesahkannya.
 - Cuti negeri Sabah (Good Friday 26 Mac, Hari Lahir TYT 30 Mac) **tidak** ditolak oleh KPM, sama seperti 2026, tetapi sekolah tetap cuti.
-- Anggaran yang paling tidak pasti: Februari (6 hari: dianggap 5 Feb dan 8–12 Feb) dan Oktober (2 hari: dianggap 27 dan 29 Okt).
+- Dalam cuti penggal (tiada kesan): Hari Raya Puasa 10–11 Mac, Pesta Kaamatan 30–31 Mei, Krismas 25 Dis.
 
 **Cuti dalam minggu persekolahan (hari bekerja)**
 
 | Minggu | Tarikh | Sebab | Status |
 |---|---|---|---|
-| M5 | 5 Feb | Cuti Tambahan KPM | **Anggaran** |
-| M6 | 8 Feb | Cuti Ganti Tahun Baharu Cina | **Anggaran** |
-| M6 | 9 Feb, 10 Feb, 11 Feb, 12 Feb | Cuti Tambahan KPM | **Anggaran** |
+| M5 | 5 Feb | Cuti Tambahan KPM (Tahun Baharu Cina) | Lampiran C |
+| M6 | 8 Feb | Cuti Ganti Tahun Baharu Cina | Cuti umum (Lampiran B) |
+| M6 | 9 Feb, 10 Feb, 11 Feb, 12 Feb | Cuti Tambahan KPM (Tahun Baharu Cina) | Lampiran C |
 | M11 | 26 Mac | Good Friday | Cuti negeri Sabah |
 | M12 | 30 Mac | Hari Lahir TYT Sabah | Cuti negeri Sabah |
 | M19 | 17 Mei | Hari Raya Haji | Cuti umum kebangsaan |
-| M19 | 18 Mei, 19 Mei, 21 Mei | Cuti Tambahan KPM | **Anggaran** |
+| M19 | 18 Mei, 19 Mei | Cuti Tambahan KPM (Hari Raya Korban) | Lampiran C |
 | M19 | 20 Mei | Hari Wesak | Cuti umum kebangsaan |
+| M19 | 21 Mei | Cuti Tambahan KPM (Hari Wesak) | Lampiran C |
 | M20 | 7 Jun | Hari Keputeraan Yang di-Pertuan Agong | Cuti umum kebangsaan |
-| M30 | 16 Ogo | Cuti Ganti Maulidur Rasul | **Anggaran** |
+| M30 | 16 Ogo | Cuti Ganti Maulidur Rasul | Cuti umum (Lampiran B) |
 | M33 | 16 Sep | Hari Malaysia | Cuti umum kebangsaan |
-| M39 | 27 Okt, 29 Okt | Cuti Tambahan KPM | **Anggaran** |
+| M39 | 27 Okt, 29 Okt | Cuti Tambahan KPM (Deepavali) | Lampiran C |
 | M39 | 28 Okt | Deepavali | Cuti umum kebangsaan |
 
 ## Januari
@@ -76,14 +78,14 @@
 |  | 2027-02-02 | Selasa |  |  |  |  |  |
 |  | 2027-02-03 | Rabu |  |  |  |  |  |
 |  | 2027-02-04 | Khamis |  |  |  |  |  |
-|  | 2027-02-05 | Jumaat | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
+|  | 2027-02-05 | Jumaat | CUTI TAMBAHAN KPM |  |  |  |  |
 |  | 2027-02-06 | Sabtu | TAHUN BAHARU CINA |  |  |  |  |
 |  | 2027-02-07 | Ahad | TAHUN BAHARU CINA HARI KEDUA |  |  |  |  |
-| M6 | 2027-02-08 | Isnin | CUTI GANTI TAHUN BAHARU CINA (ANGGARAN) |  |  |  |  |
-|  | 2027-02-09 | Selasa | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
-|  | 2027-02-10 | Rabu | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
-|  | 2027-02-11 | Khamis | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
-|  | 2027-02-12 | Jumaat | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
+| M6 | 2027-02-08 | Isnin | CUTI GANTI TAHUN BAHARU CINA |  |  |  |  |
+|  | 2027-02-09 | Selasa | CUTI TAMBAHAN KPM |  |  |  |  |
+|  | 2027-02-10 | Rabu | CUTI TAMBAHAN KPM |  |  |  |  |
+|  | 2027-02-11 | Khamis | CUTI TAMBAHAN KPM |  |  |  |  |
+|  | 2027-02-12 | Jumaat | CUTI TAMBAHAN KPM |  |  |  |  |
 |  | 2027-02-13 | Sabtu |  |  |  |  |  |
 |  | 2027-02-14 | Ahad |  |  |  |  |  |
 | M7 | 2027-02-15 | Isnin |  |  |  |  |  |
@@ -193,10 +195,10 @@
 |  | 2027-05-15 | Sabtu |  |  |  |  |  |
 |  | 2027-05-16 | Ahad |  |  |  |  |  |
 | M19 | 2027-05-17 | Isnin | HARI RAYA HAJI |  |  |  |  |
-|  | 2027-05-18 | Selasa | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
-|  | 2027-05-19 | Rabu | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
+|  | 2027-05-18 | Selasa | CUTI TAMBAHAN KPM |  |  |  |  |
+|  | 2027-05-19 | Rabu | CUTI TAMBAHAN KPM |  |  |  |  |
 |  | 2027-05-20 | Khamis | HARI WESAK |  |  |  |  |
-|  | 2027-05-21 | Jumaat | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
+|  | 2027-05-21 | Jumaat | CUTI TAMBAHAN KPM |  |  |  |  |
 |  | 2027-05-22 | Sabtu | CUTI PERTENGAHAN TAHUN 2027 |  |  |  |  |
 |  | 2027-05-23 | Ahad | CUTI PERTENGAHAN TAHUN 2027 |  |  |  |  |
 |  | 2027-05-24 | Isnin | CUTI PERTENGAHAN TAHUN 2027 |  |  |  |  |
@@ -298,7 +300,7 @@
 |  | 2027-08-13 | Jumaat |  |  |  |  |  |
 |  | 2027-08-14 | Sabtu |  |  |  |  |  |
 |  | 2027-08-15 | Ahad | MAULIDUR RASUL |  |  |  |  |
-| M30 | 2027-08-16 | Isnin | CUTI GANTI MAULIDUR RASUL (ANGGARAN) |  |  |  |  |
+| M30 | 2027-08-16 | Isnin | CUTI GANTI MAULIDUR RASUL |  |  |  |  |
 |  | 2027-08-17 | Selasa |  |  |  |  |  |
 |  | 2027-08-18 | Rabu |  |  |  |  |  |
 |  | 2027-08-19 | Khamis |  |  |  |  |  |
@@ -380,9 +382,9 @@
 |  | 2027-10-24 | Ahad |  |  |  |  |  |
 | M39 | 2027-10-25 | Isnin |  |  |  |  |  |
 |  | 2027-10-26 | Selasa |  |  |  |  |  |
-|  | 2027-10-27 | Rabu | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
+|  | 2027-10-27 | Rabu | CUTI TAMBAHAN KPM |  |  |  |  |
 |  | 2027-10-28 | Khamis | DEEPAVALI |  |  |  |  |
-|  | 2027-10-29 | Jumaat | CUTI TAMBAHAN KPM (ANGGARAN) |  |  |  |  |
+|  | 2027-10-29 | Jumaat | CUTI TAMBAHAN KPM |  |  |  |  |
 |  | 2027-10-30 | Sabtu |  |  |  |  |  |
 |  | 2027-10-31 | Ahad |  |  |  |  |  |
 

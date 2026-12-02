@@ -14,6 +14,7 @@ function localToday() {
 const state = {
   files: new Map(), profile: '', classFile: '', week: null, today: localToday(), tab: 'week',
   result: null, error: '', unsaved: {}, setup: { found: [], missing: [], errors: [] }, persisted: true, lastImport: null,
+  pdfs: [], // PDF names seen in the folders (weekend RPH reminder)
 };
 const listeners = new Set();
 const onChange = fn => listeners.add(fn);
@@ -174,7 +175,9 @@ async function importFiles(list) {
     // See importKey: folder files keep their path; a drop (or a folder file matching the one dropped copy) updates that copy.
     let key;
     try { key = importKey([...state.files.keys()], path); } catch (e) { res.rejected.push({ path, error: e.message }); continue; }
-    if (role === 'rekod' && state.files.has(key) && state.files.get(key) !== text) {
+    // A rekod that differs is the teacher's choice only when the app also has unsaved changes to it;
+    // otherwise the folder's copy is the newer one (the app writes every change to the folder)
+    if (role === 'rekod' && state.unsaved[key] && state.files.has(key) && state.files.get(key) !== text) {
       const diff = diffRekod(state.files.get(key), text, path, state.today);
       if (diff.length) { res.conflicts.push({ path: key, text, diff }); continue; }
     }
@@ -227,7 +230,39 @@ function mark(lesson, change) {
   return { ok: true };
 }
 
+// Store a file the app writes itself (marks, class lists), at a path relative to the class file;
+// flagged unsaved, so autoSave writes it to the Rekod folder like a rekod
+async function saveText(rel, text) {
+  const key = keyFor(rel) ?? resolvePath(classDir(), rel);
+  state.files.set(key, text);
+  if (!state.unsaved[key]) state.unsaved[key] = state.today;
+  emit();
+  await store.setSetting('unsaved', state.unsaved);
+  await store.putFiles([[key, text]]);
+}
+
+// Save setup files the app writes (class file, timetables), paths relative to the class file.
+// Planning runs with the new files first; if it fails, the old files are put back and the error is thrown.
+async function saveSetup(entries) {
+  const before = entries.map(([rel]) => { const k = keyFor(rel) ?? resolvePath(classDir(), rel); return [k, state.files.get(k)]; });
+  before.forEach(([k], i) => state.files.set(k, entries[i][1]));
+  refreshSetup();
+  try {
+    if (!ready()) throw new Error(state.setup.errors[0] || `Missing file: ${state.setup.missing[0]}`);
+    runFor(state.week);
+  } catch (e) {
+    before.forEach(([k, t]) => (t == null ? state.files.delete(k) : state.files.set(k, t)));
+    refreshSetup();
+    throw e;
+  }
+  for (const [k] of before) if (!state.unsaved[k]) state.unsaved[k] = state.today;
+  await store.setSetting('unsaved', state.unsaved);
+  await store.putFiles(before.map(([k]) => [k, state.files.get(k)]));
+  recalc();
+}
+
 export {
+  read, classes, saveText, saveSetup, classDir,
   state, onChange, emit, load, refreshSetup, ready, weekInfo, recalc, setWeek, goToday, setTab,
   rptTexts, timetableOn, setProfile, chooseClassFile, importFiles, confirmRekod, dropConflict, mark, localToday, refreshToday,
 };

@@ -64,6 +64,24 @@ files.set('rekod/rekod-4S-M3.md', files.get('rekod/rekod-4S-M3.md')
 const r2 = run(36, '2026-10-06', 'CIKGU CONTOH');
 assert.deepStrictEqual(rekod().find(r => r.date === '2026-10-07').sp, ['10.1.1']);
 assert.ok(r2.rph.find(p => p.week === 35).html.includes('☑ PdP ditunda kerana: Mesyuarat'));
+// Print all: only the week asked for (M36), not the re-rendered M35
+assert.ok(!r2.rphAll.includes('ditunda kerana: Mesyuarat'));
+assert.strictEqual(pages(r2.rphAll), pages(r2.rph.find(p => p.week === 36).html));
+
+// A lesson with its own activities template (PdPR): its RPH page uses that template, the others the class's,
+// and re-planning keeps the choice (a future row with Aktiviti counts as edited)
+{
+  const keep = files;
+  files = new Map(keep);
+  files.set('aktiviti-pdpr.md', '# PdPR\n\n## Permulaan\n\n- Murid menyertai Google Meet\n\n## Perkembangan\n\n- Tugasan dalam Google Classroom\n\n## Penutup\n\n- Murid menghantar tugasan\n');
+  files.set('rekod/rekod-4S-M3.md', files.get('rekod/rekod-4S-M3.md').replace(/(\| 2026-10-13 \|[^\n]*\|) *\|\n/, '$1 aktiviti-pdpr.md |\n'));
+  const r = run(36, '2026-10-06', 'X');
+  const html = r.rph.find(p => p.week === 36).html;
+  assert.strictEqual((html.match(/Google Meet/g) || []).length, 1);
+  assert.ok(html.includes('Set induksi'));
+  assert.strictEqual(rekod().find(x => x.date === '2026-10-13').activity, 'aktiviti-pdpr.md');
+  files = keep;
+}
 
 // Re-marked past lesson: Tuesday back to diajar on 8 Oct; Wednesday (past) is kept, Monday 12 Oct continues at 10.1.2
 files.set('rekod/rekod-4S-M3.md', files.get('rekod/rekod-4S-M3.md').replace('| 10.1.1 | ditunda | 35 | Mesyuarat |', '| 10.1.1 | diajar | 35 | Sudah diajar |'));
@@ -76,6 +94,18 @@ const before = pages(run(36, '2026-10-08', 'X').rph.find(p => p.week === 36).htm
 files.set('rekod/rekod-4S-M3.md', files.get('rekod/rekod-4S-M3.md').replace(/(\| 2026-10-12 \|[^\n]*\| )diajar( \|[^|]*\|)[^|\n]*\|/, '$1batal$2 Kursus |'));
 const r3 = run(36, '2026-10-08', 'X');
 assert.strictEqual(pages(r3.rph.find(p => p.week === 36).html), before - 1);
+// Expected vs real progress (SPs finished by the end of each week)
+{
+  const p = r3.classes[0].progress, at = n => p.weeks.indexOf(n);
+  const spAll = R.parseDskp(sample('dskp-mat-t4.md'));
+  assert.strictEqual(p.total, spAll.length);
+  assert.ok(p.expected.every((v, i) => i === 0 || v >= p.expected[i - 1])); // never goes down
+  assert.strictEqual(p.expected.at(-1), p.total); // the RPT finishes the DSKP
+  assert.strictEqual(p.expected[at(29)] < p.total, true); // syllabus ends at M34 (10.0 has 2 fixed weeks)
+  assert.strictEqual(p.actual[at(34)], spAll.findIndex(s => s.code === '10.1.1')); // the week before the rekod: Mula
+  assert.ok(p.actual[at(35)] >= p.actual[at(34)]);
+  assert.deepStrictEqual([p.actual[at(33)], p.actual[at(37)]], [null, null]); // before the rekod, after today
+}
 
 // Exam week (M17, PPT for Forms 4–5): exam rows only, no SPs
 files = base();
@@ -87,7 +117,7 @@ assert.ok(r4.rph[0].html.includes('PEPERIKSAAN'));
 // A week with no lessons for the class (M6): no lessons, no RPH
 files = base();
 const r5 = run(6, '2026-02-14', 'X');
-assert.deepStrictEqual([r5.lessons.length, r5.rph.length], [0, 0]);
+assert.deepStrictEqual([r5.lessons.length, r5.rph.length, r5.rphAll], [0, 0, null]);
 
 // Missing input: clear message, nothing returned
 files = base();

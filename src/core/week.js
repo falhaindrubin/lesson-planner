@@ -13,7 +13,7 @@ import { buildCalendar } from './calendar.js';
 import { byTime, unplannedSlots } from './scheduler.js';
 import { spTime, weeklyPdpMinutes } from './sp-time.js';
 import { syncRekod } from './rekod-sync.js';
-import { classSummary } from './position.js';
+import { classSummary, progress } from './position.js';
 import { renderRekod } from './render/rekod.js';
 import { renderRph } from './render/rph.js';
 
@@ -66,30 +66,38 @@ function runWeek({ read, classText, classFile, week, today, teacher = '' }) {
     warnings.push(...s.warnings);
     results.push({ cls, sp, activities, rows: s.rows, rekod: file });
     for (const n of new Set([...s.weeks, week])) keys.add(`${cls.subject}|${n}`);
-    classes.push(classSummary({ cls, rows: s.rows, sp, rpt, spTime: spt, weeklyPdp, calendar, versions, events, classes: K.classes, week }));
+    classes.push({
+      ...classSummary({ cls, rows: s.rows, sp, rpt, spTime: spt, weeklyPdp, calendar, versions, events, classes: K.classes, week }),
+      progress: progress({ rows: s.rows, sp, rpt, spTime: spt, start: cls.start, calendar, today }),
+    });
   }
 
   // One HTML per subject and week: all classes of that subject, by time; cancelled lessons have no page
-  const rph = [];
+  const rph = [], weekPages = [];
   for (const key of [...keys].sort((x, y) => x.localeCompare(y))) {
     const [subject, n] = key.split('|');
     const pages = results.filter(h => h.cls.subject === subject)
-      .flatMap(h => h.rows.filter(r => r.week === Number(n)).map(row => ({ cls: h.cls, row, sp: h.sp, activities: h.activities })));
+      // A lesson's own template (Aktiviti column, e.g. PdPR) wins over the class's template
+      .flatMap(h => h.rows.filter(r => r.week === Number(n)).map(row => ({ cls: h.cls, row, sp: h.sp, activities: row.activity ? once(row.activity, parseActivities) : h.activities })));
     if (!pages.some(p => p.row.status !== 'batal')) continue;
     pages.sort((x, y) => byTime(x.row, y.row));
-    const html = renderRph({ year: K.year, week: Number(n), teacher: teacher || K.teacher, pages });
+    if (Number(n) === week) weekPages.push(...pages);
+    const html = renderRph({ year: K.year, week: Number(n), teacher: teacher || K.teacher, pages, subject });
     rph.push({ subject, week: Number(n), html });
     writes.push({ path: rphPath(K, subject, n), text: html, kind: 'rph' });
   }
 
+  // The whole week in one document (subject by subject, as above) for a single print
+  const rphAll = weekPages.length ? renderRph({ year: K.year, week, teacher: teacher || K.teacher, pages: weekPages }) : null;
+
   const lessons = results
     .flatMap(h => h.rows.filter(r => r.week === week).map(row => ({
-      classCode: h.cls.classCode, subject: h.cls.subject, subjectName: h.cls.subjectName, pupils: h.cls.pupils, rekod: h.rekod, row,
+      classCode: h.cls.classCode, subject: h.cls.subject, subjectName: h.cls.subjectName, pupils: h.cls.pupils, activities: h.cls.activities, rekod: h.rekod, row,
     })))
     .sort((x, y) => byTime(x.row, y.row));
   const w = calendar.weeks.find(x => x.n === week);
   const days = w.days.map(d => ({ date: d.date, dayName: d.dayName, holiday: d.holiday, exams: d.exams.map(e => e.name) }));
-  return { writes, rph, lessons, classes, days, unplanned: unplannedSlots(versions, K.classes), warnings };
+  return { writes, rph, rphAll, lessons, classes, days, unplanned: unplannedSlots(versions, K.classes), warnings };
 }
 
 export { inputsOf, rekodPath, rphPath, runWeek };

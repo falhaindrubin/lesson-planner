@@ -1,12 +1,14 @@
 // Start-up, top bar, banners and screen switching. Screens: Today, Week, RPT, Classes, Marks, Files.
 import { APP_NAME } from './config.js';
-import { state, onChange, load, ready, weekInfo, recalc, setWeek, goToday, setTab, refreshToday } from './state.js';
+import { state, onChange, load, ready, weekInfo, recalc, setWeek, goToday, setTab, refreshToday, importFiles, classes, read, saveText } from './state.js';
+import { rphDue, parseSent, renderSent } from './logic/reminder.js';
 import { renderFiles, esc } from './inputs.js';
 import { renderWeek, renderToday } from './week-view.js';
 import { renderClasses } from './classes-view.js';
 import { renderRpt } from './rpt-view.js';
 import { renderMarkah } from './markah-view.js';
-import { saveRekod } from './export.js';
+import { save, autoSave, folderToAsk, loadDirs, refreshFromFolders } from './export.js';
+import { renderTimetable } from './timetable-view.js';
 import { positionWords, classLabel } from './logic/words.js';
 import { weekChip, weekGroups } from './logic/week-pick.js';
 import { daysBetween } from '../src/core/index.js';
@@ -35,11 +37,11 @@ function renderTop() {
   const shown = ready() ? state.tab : 'files'; // until the setup is complete, Files is the only screen
   const tab = (id, label) => `<button data-tab="${id}" class="${shown === id ? 'current' : ''}">${label}</button>`;
   top.innerHTML = `<div class="topbar"><span class="name">${esc(APP_NAME)}</span>
-<nav>${tab('today', 'Today')}${tab('week', 'Week')}${tab('rpt', 'RPT')}${tab('classes', 'Classes')}${tab('markah', 'Marks')}${tab('files', 'Files')}</nav>
+<nav>${tab('today', 'Today')}${tab('week', 'Week')}${tab('rpt', 'RPT')}${tab('classes', 'Classes')}${tab('timetable', 'Timetable')}${tab('markah', 'Marks')}${tab('files', 'Files')}</nav>
 <span class="spacer"></span>
 ${(state.result ? state.result.classes : []).map(s => { const p = positionWords(s); return `<span class="badge tone-${p.tone}">${esc(classLabel(s))}: ${esc(p.text)}</span>`; }).join(' ')}
 ${unsaved.length ? `<span class="unsaved ${old ? 'old' : ''}">● Unsaved changes</span>` : ''}
-<button class="save" data-act="save" ${unsaved.length ? '' : 'disabled'}>Save rekod${unsaved.length > 1 ? ` (${unsaved.length} files)` : ''}</button></div>
+<button class="save" data-act="save" ${unsaved.length ? '' : 'disabled'}>Save${unsaved.length > 1 ? ` (${unsaved.length} files)` : ''}${folderToAsk() ? ` → choose the “${esc(folderToAsk())}” folder` : ''}</button></div>
 ${info && ['week', 'classes'].includes(state.tab) ? `<div class="weekbar"><button data-act="prev" title="Previous week">◀</button>
 ${weekPicker(info)}
 <button data-act="next" title="Next week">▶</button> <button data-act="today">Today</button>
@@ -51,10 +53,43 @@ ${info.todayWeek == null ? `<span class="note">Today is not in the ${info.year} 
 let fault = '';
 window.addEventListener('unhandledrejection', e => { fault = `Could not store that change: ${(e.reason && e.reason.message) || e.reason}`; draw(); });
 
+// Weekend RPH reminder (app/logic/reminder.js); the upload log sits in the year (Rekod) folder
+const sentRel = K => `${K.rekod}/rph-dihantar.md`;
+function rphReminder() {
+  const info = weekInfo();
+  if (!info) return null;
+  try {
+    const K = classes();
+    return rphDue({ calendar: { weeks: info.calendarWeeks }, today: state.today, pdfNames: state.pdfs,
+      uploaded: parseSent(read(sentRel(K))), subjects: [...new Set(K.classes.map(c => c.subject))] });
+  } catch { return null; }
+}
+banner.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.act === 'openWeek') { setTab('week'); setWeek(Number(b.dataset.week)); }
+  if (b.dataset.act === 'uploaded') {
+    const K = classes();
+    const sent = parseSent(read(sentRel(K))).set(Number(b.dataset.week), state.today);
+    saveText(sentRel(K), renderSent(K.year, sent));
+  }
+});
+
 function renderBanner() {
   const out = [];
   if (fault) out.push(`<p class="banner-warn">${esc(fault)}</p>`);
-  if (!state.persisted) out.push('<p class="banner-warn">This browser may clear the app\'s data. Use Save rekod after each session.</p>');
+  const due = rphReminder();
+  if (due) {
+    const m = `M${due.week}`;
+    out.push(`<p class="banner-${due.overdue ? 'error' : 'warn'} remind">📄 <b>RPH ${m}</b> ${due.overdue ? 'has not been uploaded to Google Classroom' : 'for next week'}: ${due.saved
+      ? 'PDF saved in your folder ✓. Upload it to Google Classroom, then press'
+      : `PDF not in your folder yet. <button data-act="openWeek" data-week="${due.week}">Open ${m}</button>, press <b>Print all subjects</b> and save the PDF into your year folder; upload it to Google Classroom, then press`}
+<button data-act="uploaded" data-week="${due.week}">Uploaded to Classroom</button></p>`);
+  }
+  const imp = state.lastImport;
+  if (imp && (imp.conflicts.length || imp.rejected.length) && state.tab !== 'files')
+    out.push(`<p class="banner-warn">${imp.conflicts.length ? `${imp.conflicts.length} rekod file(s) changed in the folder while the app had unsaved changes. ` : ''}${imp.rejected.length ? `${imp.rejected.length} file(s) in the folder could not be read. ` : ''}See the Files tab.</p>`);
+  if (!state.persisted) out.push('<p class="banner-warn">This browser may clear the app\'s data. Use Save after each session.</p>');
   banner.innerHTML = out.join('');
 }
 
@@ -65,6 +100,7 @@ function draw() {
   else if (state.tab === 'classes') renderClasses(view);
   else if (state.tab === 'rpt') renderRpt(view);
   else if (state.tab === 'markah') renderMarkah(view);
+  else if (state.tab === 'timetable') renderTimetable(view);
   else if (state.tab === 'today') renderToday(view);
   else renderWeek(view);
 }
@@ -86,7 +122,7 @@ top.addEventListener('click', e => {
     if (tab === 'today' && info && info.todayWeek != null && state.week !== info.todayWeek) goToday();
   }
   else if (act === 'today') goToday();
-  else if (act === 'save') saveRekod();
+  else if (act === 'save') save();
   else if (info && (act === 'prev' || act === 'next')) {
     const i = info.weeks.indexOf(state.week) + (act === 'next' ? 1 : -1);
     if (i >= 0 && i < info.weeks.length) setWeek(info.weeks[i]);
@@ -104,6 +140,7 @@ async function start() {
     return;
   }
   if (navigator.storage && navigator.storage.persist) state.persisted = await navigator.storage.persist();
+  await loadDirs();
   // No service worker in development (it would serve stale files); '?sw=1' turns it on for an offline check
   const local = ['localhost', '127.0.0.1'].includes(location.hostname) && !location.search.includes('sw=1');
   if ('serviceWorker' in navigator && !local) {
@@ -116,7 +153,13 @@ async function start() {
   const info = weekInfo();
   if (info && info.todayWeek != null) { state.week = info.todayWeek; state.tab = 'today'; }
   onChange(draw);
+  onChange(autoSave); // a marked lesson goes straight to the Rekod folder once it may be written
   recalc();
+  // Files added or changed in the folder (by Claude, or saved on the other computer) come in on opening and on return
+  const reread = () => refreshFromFolders(importFiles).catch(e => { fault = `Could not read the folder: ${e.message}`; draw(); });
+  reread();
+  window.addEventListener('focus', reread);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reread(); });
   setInterval(refreshToday, 60e3);
 }
 

@@ -1,5 +1,13 @@
 # Marks Entry and Class Dashboard — Design Spec
 
+> **Built 2026-12-02, with these changes from the text below:**
+> - §10 answered: (1) a test can have several papers; % = total marks ÷ total out of (MAT 4S: K1 /40 + K2 /100 = /140); (2) pass = 40% on every scale; (3) PPSA = Pentaksiran Pertengahan Sesi Akademik, the mid-year test's name, not a separate figure; (4) MAT 4S is graded on SPM.
+> - The cards come from the **class file** (the classes you teach), not from whichever markah files exist (§2, §6.3 reversed: the app is only for the teacher, and students are those enrolled in the teacher's classes).
+> - The class list is its own file, `murid-<kelas>.md`, shared by the class's subjects (2J PK and PJ paste names once). Marks are kept by name.
+> - Both files sit in the **Rekod folder** (`rekod/2026/`, already git-ignored) and are written there automatically like the rekod; no `markah/` folder, no year switcher (one folder per year).
+> - The old one-column-per-test format (§6.2) is not read: no real file used it.
+> - Columns: one paper = `PPSA`; two papers = `PPSA K1`, `PPSA K2`; then `PPSA TP`. Enter and ↓/↑ move down/up a column; Tab moves across.
+
 _2026-11-05 · A side feature of RPH Mate (see PRD §3 "Side features"). Replaces the read-only Marks tab built on 2026-11-03 with a tab where the teacher **types** marks and sees how every class is doing. Written from a brainstorm with the teacher; the teacher's own words and decisions are marked **Decided**, everything else is **My call** (open to correction)._
 
 ## 1. Intent

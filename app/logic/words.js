@@ -34,4 +34,4 @@ function fitWords(s) {
   return `${classLabel(s)}: needs ${n(s.fit.need)} min for the remaining SPs, has ${n(s.fit.have)} min until M${s.fit.endWeek} — consider combining SPs`;
 }
 
-export { STATUS_OPTIONS, statusLabel, needsReason, classLabel, positionWords, rptWeeksWords, percentDone, fitWords };
+export { STATUS_OPTIONS, statusLabel, needsReason, titleCase, classLabel, positionWords, rptWeeksWords, percentDone, fitWords };

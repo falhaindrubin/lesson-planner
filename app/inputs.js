@@ -3,6 +3,7 @@ import { state, setProfile, chooseClassFile, importFiles, confirmRekod, dropConf
 import { baseName } from './logic/paths.js';
 import { diffSummary } from './logic/rekod-diff.js';
 import { statusLabel } from './logic/words.js';
+import { chooseFolder, folders, pickFolder, canWrite } from './export.js';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -32,11 +33,14 @@ function renderFiles(view) {
 <label>Your name (printed as NAMA GURU) <input id="profile" value="${esc(state.profile)}" placeholder="Your name"></label>
 ${state.profile ? '' : '<p class="note">No name yet: NAMA GURU will be blank on the RPH.</p>'}</section>
 <section><h3>Your folders</h3>
-<p>Pick your <code>sample</code> folder, then your <code>output</code> folder (or wherever your rekod and RPT live). Only .md files are read; they stay in this browser.</p>
+<p>Pick your year folder (for example Google Drive › <code>RPH 2027</code>). Only .md files are read. ${canWrite ? 'The app reads the folder again whenever it opens, so files added there (new RPTs, timetables) appear by themselves.' : 'Pick it again after files change.'}</p>
 <label><button type="button" id="pickFolder">Pick a folder</button><input type="file" id="folder" webkitdirectory multiple hidden></label>
 <label><button type="button" id="pickFiles">Pick files</button><input type="file" id="files" accept=".md" multiple hidden></label>
 <div id="drop" class="drop">Drop .md files here</div>
 <p class="note">${state.files.size} files stored.</p></section>
+<section id="saveFolders" hidden><h3>Where changes are saved</h3>
+<p>Every change is written straight back into the file's own folder (no downloads). The first Save for a folder asks for it once.</p>
+<ul id="folderList"></ul></section>
 <section><h3>Class file</h3>
 ${classFiles.length ? `<select id="classFile"><option value="">Choose…</option>${classFiles.map(p => `<option ${p === state.classFile ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : '<p class="note">No kelas-*.md picked yet.</p>'}
 ${s.found.length + s.missing.length ? `<ul class="checks">${s.found.map(f => `<li class="ok">✓ ${esc(f)}</li>`).join('')}${s.missing.map(m => `<li class="err">✗ ${esc(m)} (missing)</li>`).join('')}</ul>` : ''}
@@ -49,7 +53,9 @@ ${imp.conflicts.map(conflictHtml).join('')}</section>` : ''}
 
   const take = async fileList => importFiles(await readList(fileList));
   view.querySelector('#profile').onchange = e => setProfile(e.target.value);
-  view.querySelector('#pickFolder').onclick = () => view.querySelector('#folder').click();
+  view.querySelector('#pickFolder').onclick = () => (canWrite
+    ? pickFolder().then(importFiles).catch(e => { if (e.name !== 'AbortError') throw e; })
+    : view.querySelector('#folder').click());
   view.querySelector('#pickFiles').onclick = () => view.querySelector('#files').click();
   view.querySelector('#folder').onchange = e => take(e.target.files);
   view.querySelector('#files').onchange = e => take(e.target.files);
@@ -57,6 +63,18 @@ ${imp.conflicts.map(conflictHtml).join('')}</section>` : ''}
   drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
   drop.ondragleave = () => drop.classList.remove('over');
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); take(e.dataTransfer.files); };
+  // Only where the browser can write a folder (Chrome / Edge on a computer)
+  folders().then(list => {
+    const sec = view.querySelector('#saveFolders');
+    if (list == null || !sec) return;
+    sec.hidden = false;
+    view.querySelector('#folderList').innerHTML = list.length
+      ? list.map(f => `<li><code>${esc(f.key || '(dropped files)')}</code> → <b>${esc(f.name)}</b> <button type="button" data-folder="${esc(f.key)}">Change</button></li>`).join('')
+      : '<li class="note">None yet.</li>';
+    view.querySelectorAll('[data-folder]').forEach(b => {
+      b.onclick = () => chooseFolder(b.dataset.folder).catch(e => { if (e.name !== 'AbortError') throw e; });
+    });
+  });
   const sel = view.querySelector('#classFile');
   if (sel) sel.onchange = e => e.target.value && chooseClassFile(e.target.value);
   view.querySelectorAll('[data-replace]').forEach(b => { b.onclick = () => confirmRekod(imp.conflicts[Number(b.dataset.replace)]); });
